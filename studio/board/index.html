@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/board/board.css">
+</head>
+<body>
+<header>
+  <h1>Northfield Orders</h1>
+  <nav id="tabs" aria-label="Directions"></nav>
+  <div class="tools" id="tools">
+    <div class="group" id="widths" role="group" aria-label="Screen width"></div>
+    <button id="annotate" type="button" aria-pressed="false">Add notes</button>
+  </div>
+</header>
+<main>
+  <section id="canvas" aria-label="Designs"></section>
+  <aside aria-label="Notes">
+    <div id="about"></div>
+    <div class="aside-head"><h2 id="round"></h2><button id="next-round" type="button">New round</button></div>
+    <div id="notes"></div>
+    <form id="overall"><label for="overall-text" id="overall-label">Note on the whole design</label><textarea id="overall-text" rows="2"></textarea><button type="submit">Add note</button></form>
+    <p id="status" role="status"></p>
+  </aside>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form method="dialog">
+    <h2 id="editor-title">Your note</h2>
+    <p id="target"></p>
+    <div class="group" role="radiogroup" aria-label="Kind of note">
+      <label><input type="radio" name="kind" value="change" checked>Change</label>
+      <label><input type="radio" name="kind" value="keep">Keep</label>
+      <label><input type="radio" name="kind" value="discuss">Discuss</label>
+    </div>
+    <textarea id="text" rows="4" aria-label="Note" placeholder="What’s the problem, or what’s working?"></textarea>
+    <div class="row"><button class="primary" value="save">Save note</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+<script src="/board/board.js"></script>
+</body>
+</html>

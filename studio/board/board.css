@@ -1,0 +1,55 @@
+:root { --ink: #17181a; --soft: #5d6066; --line: #d5d7da; --wall: #e4e5e7; --paper: #fff; --act: #d3245e; --keep: #17784a; --discuss: #7a5600; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--wall); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+h1, h2, p { margin: 0; }
+button, textarea, input { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 6px 12px; min-height: 34px; cursor: pointer; }
+button:hover { border-color: var(--soft); }
+button.primary, #annotate[aria-pressed=true] { background: var(--act); border-color: var(--act); color: #fff; }
+:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 10px 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+h1 { font-size: 15px; font-weight: 650; }
+#tabs { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+#tabs button { border-color: transparent; background: none; color: var(--soft); }
+#tabs button[aria-current=true] { color: var(--ink); background: var(--wall); font-weight: 600; }
+.tools, .row { display: flex; gap: 10px; }
+.group { display: flex; }
+.group button { border-radius: 0; margin-left: -1px; }
+.group button:first-child { border-radius: 6px 0 0 6px; }
+.group button:last-child { border-radius: 0 6px 6px 0; }
+.group button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+#canvas { display: flex; gap: 16px; padding: 16px; min-width: 0; overflow: hidden; justify-content: center; }
+.frame { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.frame > button { align-self: flex-start; font-weight: 600; }
+.fit { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.fit iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; box-shadow: 0 1px 8px #0000002e; }
+.empty { margin: auto; max-width: 440px; }
+.empty h2 { font-size: 24px; line-height: 1.2; margin-bottom: 10px; }
+.empty code { background: var(--paper); padding: 2px 6px; border-radius: 4px; }
+aside { background: var(--paper); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; }
+aside h2 { font-size: 15px; }
+#about:not(:empty) { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+#about p { margin: 4px 0 12px; }
+.chosen { font-weight: 600; color: var(--keep); }
+.aside-head { display: flex; align-items: center; justify-content: space-between; }
+.note { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.note strong { color: var(--act); }
+.note[data-kind=keep] strong { color: var(--keep); }
+.note[data-kind=discuss] strong { color: var(--discuss); }
+.note small { display: block; color: var(--soft); font-size: 13px; }
+.note button { border: 0; padding: 0; min-height: 28px; background: none; color: var(--soft); text-decoration: underline; font-size: 13px; margin-right: 12px; }
+.none { color: var(--soft); padding: 12px 0; }
+#overall { margin-top: 16px; }
+label { font-weight: 600; }
+textarea { width: 100%; border: 1px solid #8b8e94; border-radius: 6px; padding: 8px; margin: 6px 0 8px; display: block; resize: vertical; background: #fff; }
+#status { color: var(--soft); font-size: 13px; margin-top: 12px; }
+#status.bad { color: #b3141d; font-weight: 600; }
+dialog { border: 0; border-radius: 10px; padding: 20px; width: min(420px, 92vw); color: var(--ink); box-shadow: 0 12px 48px #0000004d; }
+dialog::backdrop { background: #0000003d; }
+dialog h2 { font-size: 17px; }
+#target { color: var(--soft); margin: 2px 0 12px; overflow-wrap: anywhere; }
+dialog .group { gap: 16px; margin-bottom: 4px; }
+dialog .group label { font-weight: 400; }
+[hidden] { display: none !important; }
+@media (max-width: 800px) { body { height: auto; } main { display: block; } #canvas { height: 70vh; } aside { border: 0; } }
