@@ -73,16 +73,17 @@ async function expand(db, t, rows, names) {
       for (const r of rows) r[name] = map.get(r[up.name]) || null;
       continue;
     }
-    const down = childrenOf(t.name).find((c) => c.table === name);
-    if (!down) {
+    // A table can point here more than once: orders link to a warehouse and to a branch.
+    const down = childrenOf(t.name).filter((c) => c.table === name).map((c) => c.column);
+    if (!down.length) {
       const options = [...t.columns.filter((c) => c.ref).map((c) => relationName(c.name)), ...childrenOf(t.name).map((c) => c.table)];
       throw new ApiError(400, `${t.name} cannot expand "${name}".`, options.length ? `Try: ${[...new Set(options)].join(', ')}.` : 'This table has no links.');
     }
     // up to 50 related rows for each parent
     const ids = rows.map((r) => r.id);
-    const kids = ids.length ? (await db.query(`select k.* from unnest($1::int[]) as p(id) cross join lateral (select * from public.${down.table} where ${down.column} = p.id order by id limit 50) k`, [ids])).rows : [];
+    const kids = ids.length ? (await db.query(`select p.id as _parent, k.* from unnest($1::int[]) as p(id) cross join lateral (select * from public.${name} where ${down.map((c) => `${c} = p.id`).join(' or ')} order by id limit 50) k`, [ids])).rows : [];
     const map = new Map(ids.map((id) => [id, []]));
-    for (const k of kids) map.get(k[down.column]).push(k);
+    for (const { _parent, ...k } of kids) map.get(_parent).push(k);
     for (const r of rows) r[name] = map.get(r.id);
   }
 }

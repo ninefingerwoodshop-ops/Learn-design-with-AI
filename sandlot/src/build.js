@@ -12,6 +12,13 @@ export async function readMeta(db) {
   return (await db.query(`select status, size, rows, counts, built_at from public.${META} limit 1`)).rows[0] || null;
 }
 
+/** False when the database was built before the tables last changed. */
+export async function isCurrent(db) {
+  const { rows } = await db.query('select table_name, column_name from information_schema.columns where table_schema = $1 and table_name = any($2)', ['public', NAMES]);
+  const have = new Set(rows.map((r) => `${r.table_name}.${r.column_name}`));
+  return TABLES.every((t) => t.columns.every((c) => have.has(`${t.name}.${c.name}`)));
+}
+
 /** Never touch tables that Sandlot did not make. */
 export async function checkForConflicts(db) {
   if (await readMeta(db)) return;

@@ -2,14 +2,15 @@
   "name": "sandlot",
   "version": "0.1.0",
   "private": true,
-  "description": "A one-click practice database, API and lessons for young designers.",
+  "description": "A one-click practice database and API for designers learning to work with AI.",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/server.js --open",
     "setup": "node src/setup.js",
     "test": "node --test test/*.test.js",
-    "docs": "node scripts/docs.js"
+    "docs": "node scripts/docs.js",
+    "studio": "node scripts/studio.js"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",

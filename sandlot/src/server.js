@@ -67,7 +67,7 @@ export function createServer(engine, { root = ROOT } = {}) {
     const what = `${req.method} ${url.pathname.slice('/_sandlot/'.length)}`;
     if (what === 'GET state') return send(res, 200, { ...engine.info(), conditions, folder: root });
     if (what === 'GET size') return send(res, 200, { bytes: await engine.bytes() });
-    if (what === 'GET schema') return send(res, 200, { company: COMPANY, shape: BIG, sections: SECTIONS, tables: TABLES.map((t) => ({ ...t, relations: [...t.columns.filter((c) => c.ref).map((c) => ({ name: relationName(c.name), table: c.ref, via: c.name, many: false })), ...childrenOf(t.name).map((c) => ({ name: c.table, table: c.table, via: c.column, many: true }))] })) });
+    if (what === 'GET schema') return send(res, 200, { company: COMPANY, shape: BIG, sections: SECTIONS, tables: TABLES.map((t) => ({ ...t, relations: [...t.columns.filter((c) => c.ref).map((c) => ({ name: relationName(c.name), table: c.ref, via: c.name, many: false })), ...childrenOf(t.name).filter((c, i, all) => all.findIndex((x) => x.table === c.table) === i).map((c) => ({ name: c.table, table: c.table, via: c.column, many: true }))] })) });
     if (what === 'GET log') { const after = +url.searchParams.get('after') || 0; return send(res, 200, { entries: log.filter((e) => e.id > after) }); }
     if (what === 'POST build') { const b = (await readBody(req)) || {}; return send(res, 202, { job: await engine.build(b) }); }
     if (what === 'POST reconnect') { if (engine.job?.state !== 'running') await engine.reconnect(); return send(res, 200, engine.info()); }

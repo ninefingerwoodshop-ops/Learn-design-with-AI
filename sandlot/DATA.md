@@ -1,27 +1,29 @@
 # The data
 
-Marlow & Finch: A made-up home and outdoor goods retailer with shops, warehouses, a website and a support team.
+Northfield: A made-up wholesale distributor that supplies restaurants, shops and hotels from three warehouses.
 
 This file is made from `src/schema.js` by `npm run docs`.
 
 ## Customers
 
-The people who buy things.
+The businesses that buy, and who to talk to there.
 
 ### customers
 
-One row per customer account.
+One row per business that buys from Northfield.
 
 | Field | Type | What it is |
 | --- | --- | --- |
 | id | whole number | The unique number for this row |
-| full_name | text | First and last name |
-| email | text | Email address (all fake, at example.com) |
+| company | text | Business name. Some are very long |
+| kind | text | Type of business: restaurant, shop, hotel |
+| full_name | text | The person to talk to |
+| email | text | Their email (all fake, at example.com). Sometimes empty |
 | phone | text | Phone number. Often empty |
-| tier | text | Loyalty level: standard, silver, gold, platinum |
+| tier | text | Account level, from total spent: standard, silver, gold, platinum |
 | status | text | Whether the account is in use: active, inactive, blocked |
-| city | text | Home city |
-| country | text | Home country |
+| city | text | City |
+| country | text | Country |
 | language | text | Preferred language code, such as en or pt |
 | marketing_opt_in | true or false | Agreed to get marketing emails |
 | orders_count | whole number | How many orders they have placed |
@@ -38,9 +40,9 @@ Delivery addresses. Some customers have several.
 | --- | --- | --- |
 | id | whole number | The unique number for this row |
 | customer_id | id from customers | Whose address this is |
-| label | text | The customer's name for it: Home, Work, Parents, Holiday home, Other |
+| label | text | The customer's name for it: Main, Kitchen entrance, Loading dock, Storage, Other |
 | line1 | text | Street address |
-| line2 | text | Flat, floor or building. Often empty |
+| line2 | text | Unit, floor or building. Often empty |
 | city | text | City |
 | region | text | State, province or region |
 | postcode | text | Postal code. Empty in places that do not use them |
@@ -65,7 +67,7 @@ Star ratings and written product reviews.
 
 ## Catalog
 
-What the company sells, and who makes it.
+What Northfield sells, and who makes it.
 
 ### categories
 
@@ -137,17 +139,21 @@ Every order, what was in it, and how it was paid for.
 
 ### orders
 
-One row per checkout, on the website or in a shop.
+One row per order. An order is late when due_on has passed and it is still pending, processing or on hold.
 
 | Field | Type | What it is |
 | --- | --- | --- |
 | id | whole number | The unique number for this row |
 | order_number | text | The number customers see |
 | customer_id | id from customers | Who bought it |
-| location_id | id from locations | Shop where it was bought. Empty for online orders |
+| warehouse_id | id from locations | The warehouse filling it. Empty if collected at a branch |
+| location_id | id from locations | Branch where it was collected. Empty for deliveries |
+| coordinator_id | id from employees | The operations coordinator looking after it. Empty if nobody yet |
 | promo_code_id | id from promo_codes | Discount code used. Usually empty |
-| channel | text | How it was placed: web, app, store, phone |
-| status | text | Where the order is now: pending, processing, shipped, delivered, cancelled, returned |
+| channel | text | How it was placed: web, app, branch, phone |
+| status | text | Where the order is now: pending, processing, hold, shipped, delivered, cancelled, returned |
+| hold_reason | text | Why it is on hold. Empty unless the status is hold: credit_limit, address_problem, out_of_stock, waiting_on_customer |
+| due_on | date | The day it should leave the warehouse |
 | items_count | whole number | Number of units |
 | subtotal | US dollars | Items before discount, delivery and tax |
 | discount | US dollars | Amount taken off |
@@ -173,13 +179,13 @@ The lines inside each order.
 
 ### payments
 
-Card, wallet and cash payments, including failed ones.
+Payments by card, transfer, account, check and cash, including failed ones.
 
 | Field | Type | What it is |
 | --- | --- | --- |
 | id | whole number | The unique number for this row |
 | order_id | id from orders | The order being paid for |
-| method | text | How they paid: card, wallet, bank_transfer, gift_card, cash |
+| method | text | How they paid: card, bank_transfer, on_account, check, cash |
 | status | text | Whether it went through: paid, failed, pending, refunded |
 | amount | US dollars | Amount in US dollars |
 | reference | text | Payment reference |
@@ -216,7 +222,7 @@ One row per parcel.
 | tracking_number | text | Tracking number |
 | status | text | Where the parcel is: label_created, in_transit, out_for_delivery, delivered, delayed |
 | shipped_at | date and time | When it left. Empty if not yet |
-| promised_at | date and time | When we said it would arrive |
+| promised_at | date and time | When Northfield said it would arrive |
 | delivered_at | date and time | When it arrived. Empty if not yet |
 
 ### shipment_events
@@ -319,13 +325,13 @@ Staff, teams, locations and time off.
 
 ### locations
 
-Offices, shops and warehouses.
+Offices, branches and warehouses.
 
 | Field | Type | What it is |
 | --- | --- | --- |
 | id | whole number | The unique number for this row |
 | name | text | Location name |
-| kind | text | What it is: office, store, warehouse |
+| kind | text | What it is: office, branch, warehouse |
 | city | text | City |
 | country | text | Country |
 | timezone | text | Time zone |
@@ -472,7 +478,7 @@ Planned and actual spend for each team, each month.
 
 ## Website activity
 
-What visitors do on the website, click by click.
+What visitors do on the ordering website, click by click.
 
 ### web_events
 

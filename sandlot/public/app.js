@@ -83,8 +83,8 @@ function setupPage() {
   document.title = 'Set up Sandlot';
   $('#app').innerHTML = `<div class="setup">
     <main id="main" tabindex="-1" class="form stack" style="--gap:22px">
-      <div class="stack" style="--gap:12px"><h1>${again ? 'Build a new database' : 'Get a huge database to practice on'}</h1>
-      <p class="lead">${again ? 'This replaces your practice data. Changes you made to it are lost. Your app files stay as they are.' : 'A made-up company with customers, orders, stock, staff and support tickets. Design with real amounts of data, and see how a frontend talks to an API.'}</p></div>
+      <div class="stack" style="--gap:12px"><h1>${again ? 'Build a new database' : 'Get a company’s worth of data to design with'}</h1>
+      <p class="lead">${again ? 'This replaces your practice data. Changes you made to it are lost. Your app files stay as they are.' : 'A made-up wholesale distributor with customers, orders, stock, staff and support tickets, plus an API your AI tool can build on.'}</p></div>
       ${problem ? `<div class="note bad" role="alert"><b>${esc(problem.message)}</b><br>${esc(problem.hint)}</div>` : ''}
       ${!again && state.problem && state.where === 'cloud' ? '<button class="btn" data-do="reconnect">Try the old connection again</button>' : ''}
       <form id="setup" class="stack" style="--gap:22px" ${running ? 'inert' : ''}>
@@ -157,11 +157,11 @@ const failBox = (e) => `<div class="note bad" role="alert"><b>${esc(e.message)}<
 function homePage() {
   const done = store.get('done', []);
   const nextLesson = LESSONS.find((l) => !done.includes(l.id));
-  page('', 'Home', `<section class="hero"><div class="stack"><h1>${esc(schema.company.name)} is ready</h1><p style="font-size:18px">${num(state.rows)} rows about a made-up shop, ${placeName()}. Pick a block to look inside.</p><a class="btn" href="#/data/orders">Look at the orders</a></div>${tableMap({ link: true, counts: state.counts, fill: Object.fromEntries(schema.tables.map((t) => [t.name, 1])) })}</section>
+  page('', 'Home', `<section class="hero"><div class="stack"><h1>${esc(schema.company.name)} is ready</h1><p style="font-size:18px">${num(state.rows)} rows about a made-up wholesale distributor, ${placeName()}. Pick a block to look inside.</p><a class="btn" href="#/data/orders">Look at the orders</a></div>${tableMap({ link: true, counts: state.counts, fill: Object.fromEntries(schema.tables.map((t) => [t.name, 1])) })}</section>
   <section class="next">
-    <div><h2>Learn how it works</h2><p class="soft">Seven short lessons with live data. ${done.length ? `You have finished ${done.length}.` : 'About 28 minutes in all.'}</p><a class="btn main" href="#/learn/${(nextLesson || LESSONS[0]).id}">${done.length && nextLesson ? 'Next lesson' : done.length ? 'Go over it again' : 'Start the first lesson'}</a></div>
+    <div><h2>Design with data and AI</h2><p class="soft">Seven short lessons with live data. ${done.length ? `You have finished ${done.length}.` : 'About 28 minutes in all.'}</p><a class="btn main" href="#/learn/${(nextLesson || LESSONS[0]).id}">${done.length && nextLesson ? 'Next lesson' : done.length ? 'Go over it again' : 'Start the first lesson'}</a></div>
     <div><h2>See a finished page</h2><p class="soft">A small customer list made with one HTML file. Read the notes in its code, then change it.</p><a class="btn" href="/starter/" target="_blank" rel="noopener">Open the example</a></div>
-    <div><h2>Design and build your own</h2><p class="soft">Ten briefs with real problems. Each gives you a prompt that tells an AI everything it needs.</p><a class="btn" href="#/briefs">Pick a brief</a></div>
+    <div><h2>Take on a brief</h2><p class="soft">Eleven briefs with real problems. Each gives you a prompt that tells an AI everything about the data.</p><a class="btn" href="#/briefs">Pick a brief</a></div>
   </section>`);
 }
 
@@ -221,22 +221,22 @@ async function openRow(name, id) {
 // ------------------------------------------------------------------- lessons
 const fillIn = (text) => text.replaceAll('{origin}', origin).replaceAll('{orders}', num(state.counts.orders));
 function learnPage(id) {
-  const at = Math.max(0, LESSONS.findIndex((l) => l.id === id)); const l = LESSONS[at]; const done = store.get('done', []);
-  page('learn', l.title, `<h1>${esc(l.title)}</h1><ol class="lessons">${LESSONS.map((x) => `<li><a href="#/learn/${x.id}" class="${done.includes(x.id) ? 'done' : ''}" ${x === l ? 'aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ol>
+  const list = LESSONS.map((x) => ({ ...x, title: fillIn(x.title), say: x.say.map(fillIn) })); const at = Math.max(0, list.findIndex((l) => l.id === id)); const l = list[at]; const done = store.get('done', []);
+  page('learn', l.title, `<h1>${esc(l.title)}</h1><ol class="lessons">${list.map((x) => `<li><a href="#/learn/${x.id}" class="${done.includes(x.id) ? 'done' : ''}" ${x === l ? 'aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ol>
   <div class="lesson"><div class="stack say">${l.say.map((p) => `<p>${p}</p>`).join('')}
     <div class="ask stack" style="--gap:10px;margin-top:26px"><h3>Go further with your AI</h3><p class="small">${esc(fillIn(l.ask))}</p><button class="btn slim" data-copy="${esc(fillIn(l.ask))}">Copy this question</button></div>
-    <button class="btn main" data-finish="${l.id}" style="margin-top:24px">${LESSONS[at + 1] ? `Done. Next: ${esc(LESSONS[at + 1].title)}` : 'Done. Pick a design brief'}</button></div>
+    <button class="btn main" data-finish="${l.id}" style="margin-top:24px">${list[at + 1] ? `Done. Next: ${esc(list[at + 1].title)}` : 'Done. Pick a design brief'}</button></div>
   <div class="play" id="play"></div></div>`);
   PLAY[l.id]($('#play'));
 }
 const seg = (name, options, value) => `<div class="seg" role="group">${options.map(([v, t]) => `<button type="button" data-seg="${name}" data-v="${v}" aria-pressed="${v === value}">${t}</button>`).join('')}</div>`;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const productCard = (p) => `<div class="pcard"><img src="/images/products/${+p.id}.svg" alt="" width="400" height="400"><h4>${esc(p.name)}</h4><div>${usd(p.price)}${p.compare_at_price ? ` <s class="soft small">${usd(p.compare_at_price)}</s>` : ''}</div><div class="small soft">${p.reviews_count ? `${p.rating_avg.toFixed(1)} of 5, ${plural(p.reviews_count, 'review')}` : 'No reviews yet'}</div></div>`;
-const personCard = (c) => `<div class="person"><img src="/images/customers/${+c.id}.svg" alt=""><div class="grow"><h4 dir="auto">${esc(c.full_name)}</h4><div class="small soft">${esc(c.city)}, ${esc(c.country)}</div><div class="small">${c.phone ? esc(c.phone) : '<span class="soft">No phone number</span>'}</div>${c.notes ? `<p class="small" style="margin-top:6px">${esc(c.notes.length > 120 ? c.notes.slice(0, 118) + '…' : c.notes)}</p>` : ''}</div><b>${usd(c.lifetime_value)}</b></div>`;
+const personCard = (c) => `<div class="person"><img src="/images/customers/${+c.id}.svg" alt=""><div class="grow"><h4>${esc(c.company)}</h4><div class="small" dir="auto">${esc(c.full_name)}</div><div class="small soft">${esc(c.city)}, ${esc(c.country)}</div><div class="small">${c.phone ? esc(c.phone) : '<span class="soft">No phone number</span>'}</div>${c.notes ? `<p class="small" style="margin-top:6px">${esc(c.notes.length > 120 ? c.notes.slice(0, 118) + '…' : c.notes)}</p>` : ''}</div><b>${usd(c.lifetime_value)}</b></div>`;
 
 const PLAY = {
   api(el) {
-    const path = '/api/customers?per_page=3&fields=full_name,city,tier';
+    const path = '/api/customers?per_page=3&fields=company,full_name,city';
     el.innerHTML = `<div class="top row"><button class="btn main" id="go">Ask for three customers</button><span class="small soft" id="says">Nothing asked yet</span></div><div class="body stack"><div class="trip"><div id="t1">Page<small>needs data to show</small></div><div id="t2">API<small>takes the question</small></div><div id="t3">Database<small>${num(state.rows)} rows</small></div></div><div id="out"></div></div>`;
     $('#go').onclick = async () => {
       const on = (n, text) => { for (const i of [1, 2, 3]) $('#t' + i)?.classList.toggle('on', i === n); if ($('#says')) $('#says').textContent = text; };
@@ -244,7 +244,7 @@ const PLAY = {
       on(1, 'The page sends a question'); await pause(900); on(2, 'The API reads it and checks it makes sense'); await pause(900); on(3, 'The database finds three rows'); await pause(900); on(2, 'The API packs them up as JSON'); await pause(900);
       const r = await call(path); if (!$('#out')) return;
       on(1, 'The page gets the answer and can draw it');
-      $('#out').innerHTML += `<p class="small soft" style="margin-top:14px">The answer, exactly as it arrives</p><pre style="max-height:300px">${json(r)}</pre><p class="small soft" style="margin-top:14px">What the page does with it</p><div class="row">${r.data.map((c) => `<span class="tag" style="font-size:15px;padding:6px 14px">${esc(c.full_name)}, ${esc(c.city)}</span>`).join('')}</div>`;
+      $('#out').innerHTML += `<p class="small soft" style="margin-top:14px">The answer, exactly as it arrives</p><pre style="max-height:300px">${json(r)}</pre><p class="small soft" style="margin-top:14px">What the page does with it</p><div class="row">${r.data.map((c) => `<span class="tag" style="font-size:15px;padding:6px 14px">${esc(c.company)}, ${esc(c.city)}</span>`).join('')}</div>`;
       $('#go').disabled = false; $('#go').textContent = 'Ask again';
     };
   },
@@ -256,7 +256,7 @@ const PLAY = {
       const r = await call(path); if (!$('#q-out') || path !== '/api/orders?' + new URLSearchParams([...p])) return;
       $('#q-out').innerHTML = `<div style="font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1">${num(r.total)}</div><p class="soft">of ${num(state.counts.orders)} orders match. The first five:</p><table style="margin-top:8px">${r.data.map((o) => `<tr><td>${esc(o.order_number)}</td><td><span class="tag">${esc(o.status)}</span></td><td>${esc(new Date(o.created_at).toLocaleDateString('en-US', { dateStyle: 'medium' }))}</td><td style="text-align:right">${usd(o.total)}</td></tr>`).join('')}</table>`;
     };
-    const ui = () => { $('#q-ui').innerHTML = [['Status', 'status', [['', 'Any'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Returned']]], ['Placed', 'channel', [['', 'Anywhere'], ['app', 'In the app'], ['store', 'In a shop']]], ['Total', 'min', [['', 'Any'], ['500', 'Over $500'], ['5000', 'Over $5,000']]], ['Order', 'sort', [['-created_at', 'Newest'], ['created_at', 'Oldest'], ['-total', 'Largest']]]].map(([n, k, o]) => `<div class="row"><b style="width:64px">${n}</b>${seg(k, o, s[k])}</div>`).join(''); };
+    const ui = () => { $('#q-ui').innerHTML = [['Status', 'status', [['', 'Any'], ['pending', 'Pending'], ['hold', 'On hold'], ['shipped', 'Shipped']]], ['Placed', 'channel', [['', 'Anywhere'], ['app', 'In the app'], ['branch', 'At a branch']]], ['Total', 'min', [['', 'Any'], ['5000', 'Over $5,000'], ['50000', 'Over $50,000']]], ['Order', 'sort', [['-created_at', 'Newest'], ['created_at', 'Oldest'], ['due_on', 'Due first'], ['-total', 'Largest']]]].map(([n, k, o]) => `<div class="row"><b style="width:64px">${n}</b>${seg(k, o, s[k])}</div>`).join(''); };
     el.innerHTML = '<div class="top stack" id="q-ui" style="--gap:10px"></div><div class="body stack"><div id="q-wire"></div><div id="q-out" aria-live="polite" style="min-height:280px"></div></div>';
     el.onclick = (e) => { const b = e.target.closest('[data-seg]'); if (!b) return; s[b.dataset.seg] = b.dataset.v; ui(); el.querySelector(`[data-seg="${b.dataset.seg}"][data-v="${b.dataset.v}"]`).focus(); draw(); };
     ui(); draw();
@@ -282,10 +282,10 @@ const PLAY = {
     const draw = async () => {
       const me = ++run;
       const path = { slow: '/api/customers?per_page=3&_wait=3000', empty: '/api/customers?per_page=3&_empty=true', broken: '/api/customers?per_page=3&_fail=500', fine: '/api/customers?per_page=3' }[mode];
-      el.innerHTML = `<div class="top">${seg('mode', [['slow', 'Slow'], ['empty', 'Empty'], ['broken', 'Broken'], ['fine', 'All good']], mode)}</div><div class="body stack">${wire(path)}<div class="two"><div><h3 style="margin-bottom:8px">Not designed</h3><div class="box" id="a"></div></div><div><h3 style="margin-bottom:8px">Designed</h3><div class="box" id="b" aria-live="polite"><div class="stack"><div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:85%"></div><p class="small soft">Loading customers…</p></div></div></div></div><p class="small soft">${{ slow: 'The answer takes three seconds. Press Slow again to replay it.', empty: 'The question worked, but there is nothing to show.', broken: 'The API answered with error 500, which means something went wrong on its side.', fine: 'The day every mock-up is made for.' }[mode]}</p></div>`;
+      el.innerHTML = `<div class="top">${seg('mode', [['slow', 'Slow'], ['empty', 'Empty'], ['broken', 'Broken'], ['fine', 'All good']], mode)}</div><div class="body stack">${wire(path)}<div class="two"><div><h3 style="margin-bottom:8px">If you don’t ask</h3><div class="box" id="a"></div></div><div><h3 style="margin-bottom:8px">If you do</h3><div class="box" id="b" aria-live="polite"><div class="stack"><div class="sk" style="width:70%"></div><div class="sk"></div><div class="sk" style="width:85%"></div><p class="small soft">Loading customers…</p></div></div></div></div><p class="small soft">${{ slow: 'The answer takes three seconds. Press Slow again to replay it.', empty: 'The question worked, but there is nothing to show.', broken: 'The API answered with error 500, which means something went wrong on its side.', fine: 'The day AI designs for by default.' }[mode]}</p></div>`;
       let r; let err; try { r = await call(path); } catch (e) { err = e; }
       if (me !== run || !$('#a')) return;
-      const list = r?.data.length ? `<ul style="padding-left:18px">${r.data.map((c) => `<li>${esc(c.full_name)}</li>`).join('')}</ul>` : '';
+      const list = r?.data.length ? `<ul style="padding-left:18px">${r.data.map((c) => `<li>${esc(c.company)}</li>`).join('')}</ul>` : '';
       $('#a').innerHTML = err ? 'undefined' : list;
       $('#b').innerHTML = err ? '<b>We could not load your customers</b><p class="soft" style="margin:6px 0 12px">The problem is on our side. Your data is safe.</p><button class="btn slim" data-again>Try again</button>' : list || '<b>No customers yet</b><p class="soft" style="margin:6px 0 12px">They will show up here after the first order.</p><button class="btn slim" type="button">Add one yourself</button>';
     };
@@ -294,20 +294,20 @@ const PLAY = {
   },
   async messy(el) {
     let mode = 'long'; let run = 0;
-    const kinds = { long: ['Long names', '/api/customers?q=Wolfeschlegel&per_page=3'], scripts: ['Other alphabets', null], empty: ['Empty fields', '/api/customers?phone=null&orders_count=0&per_page=3'], notes: ['Long notes', '/api/customers?q=first+impressions&per_page=3'], money: ['Huge numbers', '/api/customers?sort=-lifetime_value&per_page=3'] };
+    const kinds = { long: ['Long names', '/api/customers?q=Puget+Sound&per_page=3'], scripts: ['Other alphabets', null], empty: ['Empty fields', '/api/customers?phone=null&orders_count=0&per_page=3'], notes: ['Long notes', '/api/customers?q=first+impressions&per_page=3'], money: ['Huge numbers', '/api/customers?sort=-lifetime_value&per_page=3'] };
     const draw = async () => {
       const me = ++run; const path = kinds[mode][1];
       const data = path ? (await call(path)).data : (await Promise.all(['山田', 'محمد', 'Þórdís', 'Αλέξανδρος'].map((q) => call('/api/customers?per_page=1&q=' + encodeURIComponent(q))))).flatMap((r) => r.data);
       if (me !== run || !el.isConnected) return;
-      el.innerHTML = `<div class="top">${seg('mode', Object.entries(kinds).map(([k, v]) => [k, v[0]]), mode)}</div><div class="body stack">${path ? wire(path) : ''}<div class="two"><div class="stack" style="--gap:10px"><h3>One line, cut off</h3>${data.map((c) => `<div class="person" style="align-items:center"><div class="grow" style="white-space:nowrap;overflow:hidden">${esc(c.full_name)}<div class="small" style="white-space:nowrap;overflow:hidden">${esc(c.phone === null ? 'null' : c.phone)} ${esc(c.notes || '')}</div></div><div style="width:60px;overflow:hidden">${esc(c.lifetime_value)}</div></div>`).join('')}</div><div class="stack" style="--gap:10px"><h3>Room to grow</h3>${data.map(personCard).join('')}</div></div>${data.length ? '' : '<p>None in this size of database. Try another one.</p>'}</div>`;
+      el.innerHTML = `<div class="top">${seg('mode', Object.entries(kinds).map(([k, v]) => [k, v[0]]), mode)}</div><div class="body stack">${path ? wire(path) : ''}<div class="two"><div class="stack" style="--gap:10px"><h3>One line, cut off</h3>${data.map((c) => `<div class="person" style="align-items:center"><div class="grow" style="white-space:nowrap;overflow:hidden">${esc(c.company)}, ${esc(c.full_name)}<div class="small" style="white-space:nowrap;overflow:hidden">${esc(c.phone === null ? 'null' : c.phone)} ${esc(c.notes || '')}</div></div><div style="width:60px;overflow:hidden">${esc(c.lifetime_value)}</div></div>`).join('')}</div><div class="stack" style="--gap:10px"><h3>Room to grow</h3>${data.map(personCard).join('')}</div></div>${data.length ? '' : '<p>None in this size of database. Try another one.</p>'}</div>`;
     };
     el.onclick = async (e) => { const b = e.target.closest('[data-seg]'); if (b) { mode = b.dataset.v; await draw(); el.querySelector(`[data-v="${mode}"]`)?.focus(); } };
     draw();
   },
   ai(el) {
-    const parts = [['Who it is for', 'A support agent with a customer on the phone.'], ['What they need to do', 'Find one order from half a name, in under thirty seconds.'], ['Where the data is', `${origin}/api . Find people with /api/customers?q=name, then their orders with /api/orders?customer_id= and the id. One page at a time.`], ['What good looks like', 'One search box at the top. Results as rows with name, status, date and total. Calm, roomy, and usable with a keyboard.'], ['How to work with me', 'Use one HTML file in my-app. Explain each step in plain words. Show me loading, empty and error states.']];
+    const parts = [['Who it is for', 'An operations coordinator, interrupted constantly.'], ['What they need to do', 'Find the orders in trouble before the 3 p.m. truck, and act on them.'], ['Where the data is', `${origin}/api . Late orders are /api/orders?status=pending,processing,hold&sort=due_on . One page at a time.`], ['Your point of view', 'A dispatcher’s desk, not a report. Healthy orders almost disappear. Blunt, not friendly.'], ['How to work with me', 'Describe two directions that disagree before you write code. Then build one in my-app, with loading, empty and error states.']];
     const off = new Set();
-    const guess = ['It will design for everyone, which means no one.', 'It will build whatever is easiest to build.', 'It will invent fake data.', 'It will give you the average of every website.', 'You will get a pile of code and no idea how it works.'];
+    const guess = ['It will design for everyone, which means no one.', 'It will build whatever is easiest to build.', 'It will invent fake data.', 'It will give you the average of every website.', 'It will build the first idea it has.'];
     const draw = () => { el.innerHTML = `<div class="top small soft">Turn a part off to see what the AI has to guess.</div><div class="body stack">${parts.map(([n, t], i) => `<label class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:14px;cursor:pointer"><input type="checkbox" data-part="${i}" ${off.has(i) ? '' : 'checked'} style="width:20px;height:20px;min-height:0;margin-top:3px;flex:none;accent-color:#0c6b46"><span><b>${n}</b><br>${off.has(i) ? `<span style="color:var(--bad)">${guess[i]}</span>` : esc(t)}</span></label>`).join('')}<div class="row"><button class="btn main" data-copy="${esc(parts.filter((_, i) => !off.has(i)).map(([n, t]) => `${n}: ${t}`).join('\n'))}">Copy this prompt</button></div></div>`; };
     el.onchange = (e) => { const i = +e.target.dataset.part; if (off.has(i)) off.delete(i); else off.add(i); draw(); el.querySelector(`[data-part="${i}"]`).focus(); };
     draw();
@@ -362,18 +362,18 @@ function drawAnswer() {
 function briefsPage(id) {
   const b = BRIEFS.find((x) => x.id === id);
   if (b) return briefPage(b);
-  page('briefs', 'Design briefs', `<h1>Design briefs</h1><p class="lead" style="margin-top:8px">Pick a problem. Sketch your answer first, in Figma or on paper. Then let AI help you build it with the real data.</p><ul class="briefs">${BRIEFS.map((x) => `<li><div><div class="level">${esc(x.level)}</div><h2>${esc(x.title)}</h2></div><div><b>${esc(x.who)}.</b> ${esc(x.why)}</div><a class="btn" href="#/briefs/${x.id}" aria-label="Open the brief: ${esc(x.title)}">Open</a></li>`).join('')}</ul>`);
+  page('briefs', 'Design briefs', `<h1>Design briefs</h1><p class="lead" style="margin-top:8px">Pick a problem and decide what you believe about it. Then direct AI to build it with the real data.</p><ul class="briefs">${BRIEFS.map((x) => `<li><div><div class="level">${esc(x.level)}</div><h2>${esc(x.title)}</h2></div><div><b>${esc(x.who)}.</b> ${esc(x.why)}</div><a class="btn" href="#/briefs/${x.id}" aria-label="Open the brief: ${esc(x.title)}">Open</a></li>`).join('')}</ul>`);
 }
 function prompt(b, idea) {
   const col = (c) => `${c.name} (${{ int: c.ref ? `id from ${c.ref}` : 'whole number', money: 'US dollars', number: 'number', bool: 'true or false', time: 'date and time', date: 'date', text: 'text' }[c.type]}${c.req ? '' : ', can be empty'})${c.values ? ': ' + c.values.join(', ') : ''}`;
-  return `I am a product designer learning how frontends work. Help me build a page from my design. You write the code. I make the design decisions.
+  return `I am a product designer. I make the design decisions, and you bring range, speed and craft in code. Do not explain design basics to me.
 
 THE BRIEF
 ${b.title}. For: ${b.who}. ${b.why}
 ${b.task}
 
-MY DESIGN IDEA
-${idea.trim() || '(I have not described it yet. Ask me about it before you write any code. I can also share a picture or a Figma link.)'}
+MY POINT OF VIEW
+${idea.trim() || '(I have not given one yet. Ask me for it before you write any code. I can also share references.)'}
 
 WHERE TO BUILD IT
 Folder: ${state.folder}/my-app
@@ -388,6 +388,7 @@ ${b.tables.map((n) => `- /api/${n}: ${num(state.counts[n])} rows. ${tables[n].de
 HOW THE API WORKS
 - A list answers with { data, page, per_page, total, total_pages, next }. per_page can be up to 200.
 - /api/orders/1 gives one row.
+- Late orders: ?status=pending,processing,hold&due_on_max= and yesterday's date, as 2026-01-31.
 - Filter: ?status=shipped or ?status=shipped,delivered . Also field_min, field_max and field_not. Empty fields: ?phone=null
 - Sort: ?sort=name or ?sort=-created_at for newest first.
 - Search text: ?q=word looks only in that table's own text. To find orders by customer name, ask /api/customers?q=name first, then /api/orders?customer_id=1,2,3 with the ids you got.
@@ -402,8 +403,9 @@ HOW TO WORK WITH ME
 2. Show something sensible while loading, when nothing matches, and when the API fails.
 3. Put text from the API on the page as text, never as HTML.
 4. Expect long names, empty fields and very large numbers.
-5. Build the smallest useful version first. Then stop and tell me, in plain words, what you made, which API addresses it uses and why.
-6. When I ask for a change, tell me which part of the code it touched.
+5. Make it accessible and work at every screen size without being asked.
+6. Before you write code, tell me the predictable version of this screen, then describe two directions that avoid it and disagree with each other. Wait for my choice.
+7. When I critique it, fix the cause, and tell me if you disagree.
 
 IT IS DONE WHEN
 ${b.checks.map((c) => `- ${c}`).join('\n')}`;
@@ -414,8 +416,8 @@ function briefPage(b) {
   <div class="brief"><div class="stack" style="--gap:22px"><p style="font-size:19px;line-height:1.45">${esc(b.task)}</p>
     <div><h2>The data you will need</h2><ul style="padding-left:20px;margin-top:8px">${b.tables.map((n) => `<li><a href="#/data/${n}">${esc(words(n))}</a> <span class="soft">${plural(state.counts[n], 'row')}. ${esc(tables[n].desc)}</span></li>`).join('')}</ul></div>
     <div><h2>Check your own work</h2><ul class="checks" style="margin-top:6px">${b.checks.map((c, i) => `<li><label><input type="checkbox" data-tick="${b.id}/${i}" ${ticks.includes(i) ? 'checked' : ''}><span>${esc(c)}</span></label></li>`).join('')}</ul></div></div>
-  <div class="play"><div class="body stack"><h2>Build it with AI</h2><ol class="steps"><li>Look at the data, then sketch your design.</li><li>Describe your design here. The more you decide, the less the AI has to guess.</li></ol>
-    <label class="f" for="idea">Your design idea<textarea id="idea" data-idea="${b.id}" rows="6" placeholder="One search box at the top. Below it, a row for each order with the customer’s name in large type…">${esc(ideas[b.id] || '')}</textarea></label>
+  <div class="play"><div class="body stack"><h2>Build it with AI</h2><ol class="steps"><li>Look at the data and decide what matters.</li><li>Write your point of view here. If nobody could disagree with it, it’s too safe.</li></ol>
+    <label class="f" for="idea">Your point of view<textarea id="idea" data-idea="${b.id}" rows="6" placeholder="This should feel like a dispatcher’s desk, not a report. Healthy orders should almost disappear…">${esc(ideas[b.id] || '')}</textarea></label>
     <ol class="steps" start="3"><li>Copy the prompt and paste it into your AI tool. It works best in one that can edit files, such as Claude Code or Cursor, opened on this folder.</li><li>Watch your page at <a href="/my-app/" target="_blank" rel="noopener">${esc(location.host)}/my-app</a></li></ol>
     <div class="row"><button class="btn main" data-do="prompt" data-id="${b.id}">Copy the prompt</button><a class="btn" href="#/app">Open My app</a></div>
     <details><summary>Read the prompt first</summary><pre id="prompt-text" style="white-space:pre-wrap;margin-top:10px;max-height:420px">${esc(prompt(b, ideas[b.id] || ''))}</pre></details></div></div></div>`);
@@ -442,7 +444,7 @@ function drawLog() { $('#log').innerHTML = entries.length ? `<div class="scroll"
 // ------------------------------------------------------------------ database
 async function databasePage() {
   const size = state.sizes.find((s) => s.id === state.size);
-  const snippet = `import { createClient } from "https://esm.sh/@supabase/supabase-js@2";\n\n// Find both under Settings, API keys in your Supabase project.\n// Use the publishable key. Never put the secret key in a web page.\nconst supabase = createClient("https://YOUR-PROJECT.supabase.co", "YOUR-PUBLISHABLE-KEY");\n\nconst { data, error, count } = await supabase\n  .from("orders")\n  .select("order_number, status, total, customers(full_name)", { count: "exact" })\n  .eq("status", "shipped")\n  .order("created_at", { ascending: false })\n  .range(0, 24);`;
+  const snippet = `import { createClient } from "https://esm.sh/@supabase/supabase-js@2";\n\n// Find both under Settings, API keys in your Supabase project.\n// Use the publishable key. Never put the secret key in a web page.\nconst supabase = createClient("https://YOUR-PROJECT.supabase.co", "YOUR-PUBLISHABLE-KEY");\n\nconst { data, error, count } = await supabase\n  .from("orders")\n  .select("order_number, status, total, customers(company)", { count: "exact" })\n  .eq("status", "shipped")\n  .order("created_at", { ascending: false })\n  .range(0, 24);`;
   page('database', 'Database', `<h1>Your database</h1><p class="lead" style="margin-top:8px">${num(state.rows)} rows in ${schema.tables.length} tables, ${placeName()}.</p>
   <div class="split"><div class="stack"><dl class="facts"><dt>Size</dt><dd>${esc(size.name)}</dd><dt>Space used</dt><dd id="bytes">Checking…</dd><dt>Built</dt><dd>${esc(new Date(state.built_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }))}</dd>${state.where === 'cloud' ? `<dt>Server</dt><dd style="overflow-wrap:anywhere">${esc(state.host)}</dd>` : ''}<dt>API</dt><dd><a href="/api" target="_blank" rel="noopener">${esc(origin)}/api</a></dd><dt>For developer tools</dt><dd><a href="/api/openapi.json" target="_blank" rel="noopener">OpenAPI file</a></dd></dl>
     <h2 style="margin-top:28px">Start fresh or move it</h2><p>Make the data new again, pick another size, or move it to or from an online database.</p><a class="btn" href="#/setup">Build a new database</a></div>
