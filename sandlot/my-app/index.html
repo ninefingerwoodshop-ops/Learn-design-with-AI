@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My app</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 18px/1.5 system-ui, sans-serif; color: #10201a; background: #fff; }
+  main { max-width: 520px; padding: 24px; }
+  h1 { margin: 0 0 8px; font-size: 40px; line-height: 1.1; }
+  a { color: #0a6643; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your app goes here</h1>
+  <p id="check">Checking the connection to your data…</p>
+  <p>Pick a <a href="/#/briefs">design brief</a>, copy its prompt into your AI tool, and it will replace this page.</p>
+</main>
+<script>
+  fetch('/api/orders?per_page=1')
+    .then((response) => response.json())
+    .then((result) => {
+      document.getElementById('check').textContent = result.total
+        ? `Connected. ${result.total.toLocaleString()} orders are waiting for a design.`
+        : result.error || 'Connected, but there are no orders.';
+    })
+    .catch(() => { document.getElementById('check').textContent = 'No connection. Is Sandlot running?'; });
+</script>
+</body>
+</html>

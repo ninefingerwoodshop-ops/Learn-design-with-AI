@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer list</title>
+
+<!-- 1. STYLE: how things look. Change a color or a size, save, and refresh. -->
+<style>
+  body { margin: 0 auto; max-width: 720px; padding: 32px 20px; font: 16px/1.5 system-ui, sans-serif; color: #1c2430; background: #fff; }
+  h1 { margin: 0 0 16px; font-size: 32px; }
+  input { width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; border: 1px solid #8a94a3; border-radius: 8px; }
+  ul { list-style: none; margin: 16px 0; padding: 0; }
+  li { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e2e6ec; }
+  li img { width: 44px; height: 44px; border-radius: 50%; }
+  li div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  small, #message { color: #566173; }
+  button { padding: 10px 16px; font: inherit; border: 1px solid #8a94a3; border-radius: 8px; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+</style>
+</head>
+
+<!-- 2. STRUCTURE: what is on the page. The list is empty until the data arrives. -->
+<body>
+  <h1>Customers</h1>
+  <input id="search" type="search" placeholder="Search by name, email or city" aria-label="Search customers">
+  <p id="message" role="status"></p>
+  <ul id="list"></ul>
+  <button id="previous">Previous</button>
+  <button id="next">Next</button>
+
+<!-- 3. BEHAVIOR: ask the API for data, then draw it. -->
+<script>
+  let page = 1;
+  let latest = 0;
+  const get = (id) => document.getElementById(id);
+
+  async function load() {
+    // Remember which question this is, so a slow old answer cannot replace a newer one.
+    const mine = ++latest;
+    get('message').textContent = 'Loading…';
+    get('previous').disabled = get('next').disabled = true;
+
+    // This is the question. It is only a web address.
+    const search = encodeURIComponent(get('search').value);
+    const address = `/api/customers?q=${search}&page=${page}&per_page=10&sort=-lifetime_value`;
+
+    try {
+      const response = await fetch(address);          // send the question and wait
+      if (!response.ok) throw new Error('The API could not answer');
+      const result = await response.json();           // read the answer
+      if (mine !== latest) return;
+      draw(result);
+    } catch (problem) {
+      if (mine !== latest) return;
+      get('list').replaceChildren();
+      get('message').textContent = 'Customers could not be loaded. Refresh the page to try again.';
+    }
+  }
+
+  function draw(result) {
+    // Make one list item for each customer in the answer.
+    const items = result.data.map((customer) => {
+      const item = document.createElement('li');
+      const picture = document.createElement('img');
+      picture.src = `/images/customers/${customer.id}.svg`;
+      picture.alt = '';
+
+      const text = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = customer.full_name;
+      const place = document.createElement('small');
+      place.textContent = `${customer.city}, ${customer.country}`;
+      text.append(name, document.createElement('br'), place);
+
+      const spent = document.createElement('span');
+      spent.textContent = '$' + Math.round(customer.lifetime_value).toLocaleString();
+
+      item.append(picture, text, spent);
+      return item;
+    });
+    get('list').replaceChildren(...items);
+
+    get('message').textContent = result.total === 0
+      ? 'No customers match. Try a shorter word.'
+      : `${result.total.toLocaleString()} customers. Page ${result.page} of ${result.total_pages.toLocaleString()}.`;
+    get('previous').disabled = !result.previous;
+    get('next').disabled = !result.next;
+  }
+
+  // Wait until the person stops typing before asking again.
+  let timer;
+  get('search').oninput = () => { clearTimeout(timer); timer = setTimeout(() => { page = 1; load(); }, 250); };
+  get('previous').onclick = () => { page--; load(); };
+  get('next').onclick = () => { page++; load(); };
+
+  load();
+</script>
+</body>
+</html>
