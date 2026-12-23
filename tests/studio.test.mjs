@@ -6,18 +6,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import '../studio/data/orders.js';
 import { createBoard } from '../studio/board/serve.mjs';
+import { studioOrders, file } from '../sandlot/scripts/studio.js';
 
 test('the data matches the brief', () => {
-  const late = ORDERS.filter((o) => o.dueAt < TODAY && ['pending', 'hold'].includes(o.status));
+  const late = ORDERS.filter((o) => o.dueAt < TODAY && ['pending', 'processing', 'hold'].includes(o.status));
   const dueToday = ORDERS.filter((o) => o.dueAt === TODAY && o.status === 'pending');
-  console.log({ late: late.length, dueToday: dueToday.length, hold: ORDERS.filter((o) => o.status === 'hold').length });
   assert.equal(ORDERS.length, 2000);
   assert.equal(new Set(ORDERS.map((o) => o.id)).size, 2000);
   assert.ok(late.length > 15 && late.length < 80);
   assert.ok(dueToday.length > 5);
   assert.ok(ORDERS.some((o) => !o.customer.email) && ORDERS.some((o) => !o.owner) && ORDERS.some((o) => o.totalCents === 0));
-  assert.ok(ORDERS.some((o) => o.customer.company.length > 60) && ORDERS.some((o) => o.totalCents > 1e7));
-  assert.ok(ORDERS.every((o) => (o.status === 'hold') === Boolean(o.holdReason) && (!o.customer.email || /^[\w.]+@example\.com$/.test(o.customer.email))));
+  assert.ok(ORDERS.some((o) => o.customer.company.length > 60) && ORDERS.some((o) => o.totalCents > 6e6));
+  assert.ok(ORDERS.every((o) => (o.status === 'hold') === Boolean(o.holdReason) && (!o.customer.email || /^[\w.-]+@example\.com$/.test(o.customer.email))));
 });
 
 test('the board lists designs, saves notes for AI, archives rounds and stays private', async (t) => {
@@ -53,4 +53,9 @@ test('the board lists designs, saves notes for AI, archives rounds and stays pri
   assert.equal(await raw('/.secret', `localhost:${port}`), 403);
   assert.equal(await raw('/..%2f..%2fetc%2fpasswd', `localhost:${port}`), 403);
   assert.equal(await raw('/api/board', 'evil.example'), 403);
+});
+
+test('the orders still match Sandlot', async () => {
+  const saved = await readFile(new URL('../studio/data/orders.js', import.meta.url), 'utf8');
+  assert.ok(saved === file(await studioOrders()), 'run npm run studio in the sandlot folder');
 });

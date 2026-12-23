@@ -4,13 +4,13 @@ Northfield is a made-up wholesale distributor. It sells to restaurants, shops an
 
 ## Who it's for
 
-Operations coordinators. Each one handles about 150 orders a day, with this screen open all day beside email and a phone. They're fast, they know the business, and they're interrupted constantly.
+Operations coordinators. Eight of them share about 270 new orders a day, with this screen open all day beside email and a phone. They're fast, they know the business, and they're interrupted constantly.
 
 ## The job
 
 **Before the 3 p.m. truck leaves, find the orders that are in trouble and do something about them.**
 
-An order is in trouble when it's late, on hold, or due today and still pending. Everything else is background until someone calls about it.
+An order is in trouble when it's late, on hold, or due today and not shipped yet. Everything else is background until someone calls about it.
 
 ## The screen
 
@@ -25,7 +25,7 @@ Design the orders screen. It needs to let a coordinator:
 
 - There are 2,000 orders. Most are fine.
 - Some company names are very long. Some contacts have no email.
-- Totals run from $0 to six figures.
+- Totals run from $0 for free samples to more than $60,000.
 - Some orders have no owner.
 
 `data/README.md` lists every field. Design with this data, not placeholder text.

@@ -23,7 +23,7 @@
 <!-- 2. STRUCTURE: what is on the page. The list is empty until the data arrives. -->
 <body>
   <h1>Customers</h1>
-  <input id="search" type="search" placeholder="Search by name, email or city" aria-label="Search customers">
+  <input id="search" type="search" placeholder="Search by business, contact or city" aria-label="Search customers">
   <p id="message" role="status"></p>
   <ul id="list"></ul>
   <button id="previous">Previous</button>
@@ -68,9 +68,9 @@
 
       const text = document.createElement('div');
       const name = document.createElement('strong');
-      name.textContent = customer.full_name;
+      name.textContent = customer.company;
       const place = document.createElement('small');
-      place.textContent = `${customer.city}, ${customer.country}`;
+      place.textContent = `${customer.full_name}, ${customer.city}`;
       text.append(name, document.createElement('br'), place);
 
       const spent = document.createElement('span');

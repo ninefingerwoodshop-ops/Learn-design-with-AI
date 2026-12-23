@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openLocal, openCloud, parseConnection, explainConnectError, FriendlyError } from './db.js';
-import { build, readMeta, databaseSize, checkForConflicts } from './build.js';
+import { build, readMeta, isCurrent, databaseSize, checkForConflicts } from './build.js';
 import { SIZES, expectedRows } from './generate.js';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,7 +34,10 @@ export function createEngine({ dataDir = path.join(ROOT, 'data') } = {}) {
       if (s.where === 'local' && !fs.existsSync(localDir)) return;
       const db = s.where === 'local' ? await openLocal(localDir) : await openCloud(s.connection);
       const meta = await readMeta(db);
-      if (meta?.status === 'ready') { engine.db = db; engine.meta = meta; } else {
+      if (meta?.status === 'ready' && await isCurrent(db)) { engine.db = db; engine.meta = meta; } else if (meta?.status === 'ready') {
+        await db.close();
+        engine.problem = { message: 'Your database is from an older version of Sandlot.', hint: 'Build it again to get the new company, Northfield. This replaces the old practice data.' };
+      } else {
         await db.close();
         engine.problem = { message: 'The last setup did not finish.', hint: 'Build it again. It starts fresh.' };
       }

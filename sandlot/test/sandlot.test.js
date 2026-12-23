@@ -50,6 +50,38 @@ test('the numbers add up', async () => {
   assert.equal(await one('select count(*) n from orders where created_at > now()'), 0);
 });
 
+test('orders tell a believable story', async () => {
+  const one = async (sql) => Number((await s.engine.db.query(sql)).rows[0].n);
+  const open = "status in ('pending', 'processing', 'hold')";
+  const late = await one(`select count(*) n from orders where due_on < current_date and ${open}`);
+  assert.ok(late > 5 && late < 100, `late: ${late}`);
+  assert.ok(await one(`select count(*) n from orders where due_on >= current_date and ${open}`) > 10);
+  assert.equal(await one("select count(*) n from orders where (status = 'hold') <> (hold_reason is not null)"), 0);
+  assert.equal(await one('select count(*) n from orders where (warehouse_id is null) = (location_id is null)'), 0);
+  assert.equal(await one("select count(*) n from orders o join locations l on l.id = o.warehouse_id where l.kind <> 'warehouse'"), 0);
+  assert.equal(await one('select count(*) n from orders o join shipments p on p.order_id = o.id where p.from_location_id <> o.warehouse_id'), 0);
+  assert.equal(await one("select count(*) n from locations where kind = 'warehouse'"), 3);
+  assert.ok(await one('select max(length(company)) n from customers') > 70);
+});
+
+test('every lesson and brief points at things that exist', async () => {
+  const { LESSONS, BRIEFS } = await import('../public/content.js');
+  const names = new Set(TABLES.map((t) => t.name));
+  for (const b of BRIEFS) for (const t of b.tables) assert.ok(names.has(t), `${b.id}: ${t}`);
+  for (const l of LESSONS) for (const [, p] of l.ask.matchAll(/\{origin\}(\/api\/[^\s]+)/g)) assert.equal((await s.call(p)).status, 200, p);
+});
+
+test('a database from an older version asks to be rebuilt', async () => {
+  const old = await boot({ where: 'local', size: 'small' });
+  await old.engine.db.exec('alter table orders drop column due_on');
+  await old.engine.reconnect();
+  assert.equal(old.engine.db, null);
+  assert.match(old.engine.problem.message, /older version/);
+  await old.engine.build({ where: 'local', size: 'small' }); await old.engine.done;
+  assert.equal((await old.call('/api/orders?per_page=1&sort=due_on')).status, 200);
+  await old.close();
+});
+
 test('the same seed makes the same company', async () => {
   const run = async () => { let text = ''; await generate({ size: 'small', now: new Date('2026-05-05T12:00:00Z'), write: (n, t) => { text += t; } }); return text; };
   assert.equal(await run(), await run());
@@ -71,6 +103,13 @@ test('related rows', async () => {
   const { body } = await s.call('/api/orders?per_page=5&expand=customer,order_items,shipments');
   for (const o of body.data) { assert.equal(o.customer.id, o.customer_id); assert.ok(o.order_items.length && o.order_items.every((i) => i.order_id === o.id)); }
   assert.equal((await s.call('/api/employees/1?expand=manager,employees')).body.manager, null);
+});
+
+test('warehouses and branches both list their orders', async () => {
+  for (const [kind, column] of [['warehouse', 'warehouse_id'], ['branch', 'location_id']]) {
+    const { body } = await s.call(`/api/locations?kind=${kind}&per_page=3&expand=orders`);
+    for (const l of body.data) assert.ok(l.orders.length && l.orders.every((o) => o[column] === l.id && !('_parent' in o)), l.name);
+  }
 });
 
 test('stats', async () => {

@@ -1,6 +1,6 @@
 // Makes the practice data. The same seed always gives the same company, so
-// everyone in a class sees the same customers and orders. Dates are counted
-// back from today, so the data always looks current.
+// everyone sees the same customers. Dates are counted back from today, so the
+// data always looks current.
 import { TABLES, TABLE } from './schema.js';
 import * as W from './words.js';
 
@@ -72,21 +72,22 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
   // ------------------------------------------------------- people and places
   let r = random(seed);
   const cityList = W.CITIES;
-  const cityWeight = Object.fromEntries(cityList.map((c, i) => [i, c[6]]));
+  // Northfield is American, with some customers abroad
+  const cityWeight = Object.fromEntries(cityList.map((c, i) => [i, c[6] * (c[2] === 'United States' ? 3 : 1)]));
   const city = () => cityList[+r.weighted(cityWeight)];
   const name = () => (r.chance(0.004) ? r.pick(W.TRICKY_NAMES) : `${r.pick(W.FIRST)} ${r.pick(W.LAST)}`);
   const pattern = (p) => p && p.replace(/[#@]/g, (c) => (c === '#' ? r.int(0, 9) : 'ABCDEFGHJKLMNPRSTUVWXY'[r.int(0, 21)]));
 
   const scale = Math.sqrt(C / 40000);
-  const locations = { office: [], store: [], warehouse: [] };
+  const locations = { office: [], branch: [], warehouse: [] };
   const place = (kind, c, status = 'open') => {
-    const label = { office: 'Office', store: `${r.pick(W.STREETS)} ${r.pick(['Street', 'Square', 'Quarter', 'Arcade'])}`, warehouse: 'Distribution Center' }[kind];
-    const id = add('locations', kind === 'store' ? `${c[0]}, ${label}` : `${c[0]} ${label}`, kind, c[0], c[2], c[5], date(NOW - r.int(800, 7000) * DAY), status);
+    const label = { office: 'Office', branch: `${r.pick(W.STREETS)} ${r.pick(['Street', 'Yard', 'Park', 'Road'])}`, warehouse: 'Distribution Center' }[kind];
+    const id = add('locations', kind === 'branch' ? `${c[0]}, ${label}` : `${c[0]} ${label}`, kind, c[0], c[2], c[5], date(NOW - r.int(800, 7000) * DAY), status);
     locations[kind].push({ id, city: c[0] });
   };
-  for (const n of ['Atlanta', 'London', 'Singapore']) place('office', cityList.find((c) => c[0] === n));
-  for (const n of ['Atlanta', 'Denver', 'Toronto', 'Manchester', 'Berlin', 'Mumbai', 'Sydney', 'São Paulo']) place('warehouse', cityList.find((c) => c[0] === n));
-  for (let i = 0; i < Math.round(120 * scale); i++) place('store', city(), r.weighted({ open: 90, renovating: 6, closed: 4 }));
+  for (const n of ['Tacoma', 'Chicago', 'London']) place('office', cityList.find((c) => c[0] === n));
+  for (const n of ['Tacoma', 'Memphis', 'Newark']) place('warehouse', cityList.find((c) => c[0] === n));
+  for (let i = 0; i < Math.round(120 * scale); i++) place('branch', city(), r.weighted({ open: 90, renovating: 6, closed: 4 }));
 
   const people = [];
   const byDepartment = {};
@@ -105,7 +106,7 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       const bump = id === 1 ? 1.9 : j === 0 ? 1.8 : j <= leadCount ? 1.35 : level.startsWith('Senior') ? 1.2 : level.startsWith('Junior') ? 0.82 : 1;
       const hired = NOW - r.int(20, 3400) * DAY;
       const status = j <= leadCount ? 'active' : r.weighted({ active: 90, on_leave: 3, left: 7 });
-      const loc = dept === 'Stores' ? r.pick(locations.store) : dept === 'Warehouse' ? r.pick(locations.warehouse) : r.pick(locations.office);
+      const loc = dept === 'Branches' ? r.pick(locations.branch) : dept === 'Warehouse' ? r.pick(locations.warehouse) : r.pick(locations.office);
       const full = name();
       const left = status === 'left' ? hired + r() * (NOW - hired) : null;
       add('employees', dep, loc.id, boss === id ? 1 : boss, full, `${slug(full) || 'staff'}.${id}@example.com`, level, j <= leadCount ? 'full_time' : r.weighted({ full_time: 74, part_time: 20, contractor: 6 }), status, Math.round((pay * bump * (0.9 + r() * 0.25)) / 100) * 100, date(hired), left && date(left));
@@ -124,13 +125,15 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
   const working = people.filter((p) => p.status === 'active');
   const agents = byDepartment[4].filter((p) => p.status === 'active');
   const marketers = byDepartment[7];
+  // a small team shares every order
+  const coordinators = byDepartment[11].filter((p) => p.status === 'active').slice(-8);
 
   // ----------------------------------------------------------------- catalog
   const subs = [];
   Object.entries(W.CATALOG).forEach(([top, children], i) => {
     const parent = add('categories', null, top, slug(top), i + 1);
-    Object.entries(children).forEach(([sub, [nouns, lo, hi, sizes]], j) => {
-      subs.push({ id: add('categories', parent, sub, `${slug(top)}/${slug(sub)}`, j + 1), nouns: nouns.split(','), lo, hi, sizes: sizes ? sizes.split(',') : null });
+    Object.entries(children).forEach(([sub, [nouns, lo, hi, sizes, materials]], j) => {
+      subs.push({ id: add('categories', parent, sub, `${slug(top)}/${slug(sub)}`, j + 1), nouns: nouns.split(','), lo, hi, sizes: sizes ? sizes.split(',') : null, materials: materials.split(',') });
     });
   });
   const supplierCount = Math.round(180 * scale);
@@ -147,7 +150,7 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
     const id = i + 1;
     const [colorName, hex] = r.pick(W.COLORS);
     const noun = r.pick(sub.nouns);
-    const material = r.pick(W.MATERIALS);
+    const material = r.pick(sub.materials);
     const title = i % 1500 === 77 ? W.LONG_PRODUCT : r.chance(0.75) ? `${r.pick(W.STYLES)} ${material} ${noun}` : `${r.pick(W.STYLES)} ${noun}`;
     const price = nice(sub.lo * Math.pow(sub.hi / sub.lo, r()));
     const status = r.weighted({ active: 88, draft: 5, archived: 7 });
@@ -156,7 +159,7 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       // a few products are hits, most sell a little
       pull: Math.pow(r(), 5), created: START - r.int(0, 900) * DAY + (r.chance(0.3) ? r.int(0, 1600) * DAY : 0),
       was: r.chance(0.14) ? nice(price * (1.15 + r() * 0.4)) : null,
-      desc: r.chance(0.06) ? null : `${material} ${noun.toLowerCase()} in ${colorName.toLowerCase()}. ${r.pick(['Made in small batches.', 'Built for everyday use.', 'A quiet classic that goes with everything.', 'Designed to be repaired, not replaced.', 'Softens and improves with age.'])} ${r.pick(['Wipe clean with a damp cloth.', 'Arrives ready to use.', 'Some assembly needed.', 'Ships in recycled packaging.'])}`,
+      desc: r.chance(0.06) ? null : `${material} ${noun.toLowerCase()} in ${colorName.toLowerCase()}. ${r.pick(['Made for busy kitchens.', 'Built for everyday use.', 'A quiet classic that goes with everything.', 'Designed to be repaired, not replaced.', 'Easy to reorder and match later.'])} ${r.pick(['Easy to clean.', 'Arrives ready to use.', 'Priced per item or case.', 'Ships in recycled packaging.'])}`,
     };
     p.created = Math.min(p.created, NOW - DAY);
     products.push(p);
@@ -168,10 +171,10 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       const vid = add('product_variants', id, `${noun.replace(/[^A-Z]/gi, '').slice(0, 3).toUpperCase()}-${pad(id, 5)}-${color.slice(0, 2).toUpperCase()}${s ? '-' + s.replace(/[^0-9A-Z]/gi, '') : ''}`, color, s, vp, weight, '50' + pad(r.int(0, 99999999999), 11));
       const v = { id: vid, price: vp, p };
       p.variants.push(v); variants.push(v);
-      for (let w = r.int(1, 6), at = r.int(0, 7); w > 0; w--, at++) {
+      for (let w = r.int(1, 3), at = r.int(0, 2); w > 0; w--, at++) {
         const point = r.int(5, 40);
         const onHand = r.chance(0.08) ? 0 : r.chance(0.12) ? r.int(1, point) : r.int(point, 600);
-        add('inventory_levels', vid, locations.warehouse[at % 8].id, onHand, r.int(0, Math.min(onHand, 25)), point, time(NOW - r() * 20 * DAY));
+        add('inventory_levels', vid, locations.warehouse[at % 3].id, onHand, r.int(0, Math.min(onHand, 25)), point, time(NOW - r() * 20 * DAY));
       }
     }
   }
@@ -192,7 +195,7 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
     const status = from > NOW ? 'scheduled' : to < NOW ? 'finished' : r.chance(0.12) ? 'paused' : 'running';
     const budget = r.int(4, 240) * 500;
     const month = new Date(from).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
-    const cname = `${month} ${r.pick(['Refresh', 'Clearance', 'New Arrivals', 'Gift Guide', 'Free Shipping Week', 'Loyalty Bonus', 'Outdoor Season', 'Back in Stock'])} ${r.pick(['A', 'B', 'US', 'EU', 'Global', 'Retargeting'])}`;
+    const cname = `${month} ${r.pick(['Restock', 'Clearance', 'New Arrivals', 'Catalog', 'Free Freight Week', 'Account Bonus', 'Patio Season', 'Back in Stock'])} ${r.pick(['A', 'B', 'US', 'EU', 'Global', 'Retargeting'])}`;
     const id = add('campaigns', cname, channel, status, budget, date(from), date(to), r.pick(marketers).id);
     campaigns.push({ id, from, to });
     const perDay = budget / days;
@@ -201,14 +204,14 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       const impressions = Math.round(spend * r.int(60, 190));
       const clicks = Math.round(impressions * (0.004 + r() * 0.035));
       const conversions = Math.round(clicks * (0.008 + r() * 0.05));
-      add('campaign_days', id, date(d), impressions, clicks, conversions, spend, money(conversions * (40 + r() * 110)));
+      add('campaign_days', id, date(d), impressions, clicks, conversions, spend, money(conversions * (300 + r() * 900)));
     }
   }
   const promos = [];
   for (let i = 0; i < Math.round(120 * scale); i++) {
     const c = r.chance(0.8) ? r.pick(campaigns) : null;
     const off = r.pick([5, 10, 10, 15, 20, 20, 25, 30, 50]);
-    promos.push({ c, off, code: `${r.pick(['HELLO', 'HOME', 'COZY', 'SPRING', 'FRIEND', 'THANKS', 'SAVE', 'EXTRA'])}${off}-${pad(i + 1, 3)}`, used: 0, from: c ? c.from : START, to: c ? c.to : null });
+    promos.push({ c, off, code: `${r.pick(['HELLO', 'BULK', 'OPENING', 'SPRING', 'PARTNER', 'THANKS', 'SAVE', 'FREIGHT'])}${off}-${pad(i + 1, 3)}`, used: 0, from: c ? c.from : START, to: c ? c.to : null });
   }
 
   // --------------------------------------------------------------- customers
@@ -244,21 +247,28 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       const at = START + d * DAY + ((i + r()) / today) * DAY;
       const age = (NOW - at) / DAY;
       const known = signedUpBy(at) || 1;
-      // four in ten orders come from a loyal group
-      const cid = r.chance(0.4) ? Math.min(known, Math.floor((r() * known) / 14) * 14 + 1) : r.int(1, known);
+      // most orders come from a core of regulars
+      const cid = r.chance(0.75) ? Math.min(known, Math.floor((r() * known) / 14) * 14 + 1) : r.int(1, known);
       const who = customers[cid - 1];
-      const channel = r.weighted({ web: 52, app: 27, store: 18, phone: 3 });
-      const inStore = channel === 'store';
+      const channel = r.weighted({ web: 58, app: 18, branch: 10, phone: 14 });
+      const inStore = channel === 'branch';
+      const dueDays = inStore ? 0 : r.int(2, 7);
+      const due = at + dueDays * DAY;
+      const overdue = date(due) < date(NOW);
       const outcome = r();
       let status;
       if (inStore) status = outcome < 0.03 ? 'returned' : 'delivered';
       else if (outcome < 0.035) status = 'cancelled';
-      else if (age < 0.6) status = r.chance(0.6) ? 'pending' : 'processing';
-      else if (age < 2.2) status = r.chance(0.6) ? 'processing' : 'shipped';
-      else if (age < 7) status = r.chance((age - 2) / 6) ? 'delivered' : 'shipped';
+      else if (!overdue) status = r.chance(0.04) ? 'hold' : age > 0.8 && r.chance((age / dueDays) * 0.9) ? 'shipped' : r.chance(0.55) ? 'pending' : 'processing';
+      // the ones in trouble: past due and still here
+      else if (age < 45 && outcome > 0.965) status = r.weighted({ pending: 4, processing: 3, hold: 3 });
+      else if (age < dueDays + 4) status = r.chance((age - dueDays) / 4) ? 'delivered' : 'shipped';
       else if (outcome < 0.08 && age > 14) status = 'returned';
       else if (outcome > 0.997) status = 'shipped';
       else status = 'delivered';
+
+      const from = inStore ? null : r.pick(locations.warehouse);
+      const sample = r.chance(0.006); // free samples, so some orders total $0
 
       orderId++;
       const lines = r.weighted({ 1: 46, 2: 26, 3: 14, 4: 7, 5: 4, 8: 2.4, 24: 0.06 });
@@ -270,9 +280,10 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
         if (seen.has(p.id)) continue;
         seen.add(p.id);
         const v = r.pick(p.variants);
-        const q = +r.weighted({ 1: 80, 2: 13, 3: 3, 4: 3, 12: 0.2 });
-        const total = money(q * v.price);
-        add('order_items', orderId, p.id, v.id, q, v.price, total);
+        const q = +r.weighted({ 1: 18, 2: 20, 4: 20, 6: 16, 12: 14, 24: 8, 48: 3, 100: 0.6 });
+        const each = sample ? 0 : v.price;
+        const total = money(q * each);
+        add('order_items', orderId, p.id, v.id, q, each, total);
         subtotal += total; units += q;
         if (status !== 'cancelled') p.sold += q;
         bought.push(p);
@@ -281,20 +292,20 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       let promo = null;
       if (!inStore && r.chance(0.13)) { const k = r.int(0, promos.length - 1); const x = promos[k]; if (x.from <= at && (!x.to || x.to >= at)) { promo = k + 1; x.used++; } }
       const discount = promo ? money((subtotal * promos[promo - 1].off) / 100) : 0;
-      const shipFee = inStore || subtotal - discount > 75 ? 0 : 6.95;
+      const shipFee = inStore || sample || subtotal - discount > 500 ? 0 : 45;
       const tax = money((subtotal - discount) * 0.08);
       const total = money(subtotal - discount + shipFee + tax);
-      const note = r.chance(0.035) ? r.pick(['Please leave with the neighbor at number 12.', 'It is a gift, please do not include the receipt.', 'Ring the bell twice, the first ring never works.', 'No rush.', 'Could you deliver after 5pm? The office closes at 6 and the front desk will not sign for parcels, so someone needs to be there in person to take it. Thank you so much for your help with this!']) : null;
-      add('orders', `MF-${pad(100000 + orderId, 7)}`, cid, inStore ? r.pick(locations.store).id : null, promo, channel, status, units, subtotal, discount, shipFee, tax, total, note, time(at));
+      const note = r.chance(0.035) ? r.pick(W.ORDER_NOTES) : null;
+      add('orders', `ORD-${100000 + orderId}`, cid, from && from.id, inStore ? r.pick(locations.branch).id : null, inStore || r.chance(0.08) ? null : r.pick(coordinators).id, promo, channel, status, status === 'hold' ? r.weighted({ credit_limit: 3, address_problem: 2, out_of_stock: 4, waiting_on_customer: 3 }) : null, date(due), units, subtotal, discount, shipFee, tax, total, note, time(at));
       if (status !== 'cancelled') who.spent += total;
       who.count++; who.last = at;
 
       // payment, sometimes after a failed first try
-      const method = inStore ? r.weighted({ card: 62, cash: 25, wallet: 13 }) : r.weighted({ card: 66, wallet: 24, bank_transfer: 6, gift_card: 4 });
+      const method = inStore ? r.weighted({ card: 62, cash: 14, check: 8, on_account: 16 }) : r.weighted({ card: 34, bank_transfer: 22, on_account: 38, check: 6 });
       const last4 = method === 'card' ? pad(r.int(0, 9999), 4) : null;
       const ref = () => `pay_${Math.floor(r() * 2 ** 48).toString(36).padStart(10, '0')}`;
       if (r.chance(0.045)) add('payments', orderId, method, 'failed', total, ref(), last4, time(at - 90000));
-      add('payments', orderId, method, status === 'pending' ? 'pending' : status === 'cancelled' || status === 'returned' ? 'refunded' : 'paid', total, ref(), last4, time(at + 5000));
+      add('payments', orderId, method, status === 'pending' || status === 'hold' ? 'pending' : status === 'cancelled' || status === 'returned' ? 'refunded' : method === 'on_account' && age < 30 ? 'pending' : 'paid', total, ref(), last4, time(at + 5000));
       if (status === 'cancelled' || status === 'returned') {
         const asked = at + (status === 'cancelled' ? r() * DAY : (6 + r() * 8) * DAY);
         const old = NOW - asked > 12 * DAY;
@@ -304,11 +315,10 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
       // parcel and its scans
       const boxed = !inStore && status === 'processing' && r.chance(0.5); // packed, not collected yet
       if (boxed || (!inStore && ['shipped', 'delivered', 'returned'].includes(status))) {
-        const from = r.pick(locations.warehouse);
-        const promised = at + r.int(3, 7) * DAY;
+        const promised = due + r.int(1, 3) * DAY;
         const shipped = boxed ? NOW + DAY / 4 : at + (0.3 + r() * 1.2) * Math.min(DAY, (NOW - at) / 2);
         const done = !boxed && status !== 'shipped';
-        const stuck = !done && age > 7;
+        const stuck = !done && age > 12;
         const arrive = Math.min(shipped + (0.8 + Math.pow(r(), 2) * 7) * DAY, done ? NOW - 60000 : Infinity);
         const sid = counts.shipments + 1;
         const scan = [['label_created', from.city, at + (Math.min(shipped, NOW) - at) * 0.5], ['picked_up', from.city, shipped]];
@@ -373,16 +383,21 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
 
   // ------------------------------------------- customers, products, promo codes
   r = random(seed + 6);
+  const biz = random(seed + 9);
   for (let i = 0; i < C; i++) {
     const c = customers[i];
     // every size of company gets each of the tricky names
     const full = i % 1000 >= 500 && (i % 1000) % 7 === 0 && W.TRICKY_NAMES[(i % 1000 - 504) / 7] || name();
-    const tier = c.spent > 6000 ? 'platinum' : c.spent > 2500 ? 'gold' : c.spent > 900 ? 'silver' : 'standard';
+    const tier = c.spent > 40000 ? 'platinum' : c.spent > 10000 ? 'gold' : c.spent > 1500 ? 'silver' : 'standard';
     const [cName, region, country, zip, lang] = c.city;
     const idle = NOW - (c.last || c.created) > 400 * DAY;
-    add('customers', full, `${slug(full) || 'customer'}.${i + 1}@example.com`, r.chance(0.35) ? null : `+1 ${r.int(201, 989)}-555-01${pad(r.int(0, 99), 2)}`, tier, r.chance(0.006) ? 'blocked' : idle ? 'inactive' : 'active', cName, country, lang, r.chance(0.58), c.count, money(c.spent), c.last ? time(c.last) : null, r.chance(0.03) ? r.pick(['Prefers email.', 'Asked for an invoice made out to their company.', 'VIP. Call before any change to an order.', W.LONG_TEXT]) : null, time(c.created));
+    let kind = biz.weighted({ restaurant: 55, shop: 28, hotel: 17 });
+    const word = biz.pick(W.BUSINESSES[kind]);
+    let company = biz.chance(0.25) ? `${biz.pick(W.LAST)}’s ${word}` : biz.chance(0.2) ? `${biz.pick(W.PLACES)} & ${biz.pick(W.LAST)} ${word}` : `${biz.pick(W.PLACES)} ${word}`;
+    if (i % 250 === 120) [company, kind] = W.LONG_COMPANIES[Math.floor(i / 250) % W.LONG_COMPANIES.length];
+    add('customers', company, kind, full, biz.chance(0.06) ? null : `${slug(full) || 'customer'}.${i + 1}@example.com`, r.chance(0.35) ? null : `+1 ${r.int(201, 989)}-555-01${pad(r.int(0, 99), 2)}`, tier, r.chance(0.006) ? 'blocked' : idle ? 'inactive' : 'active', cName, country, lang, r.chance(0.58), c.count, money(c.spent), c.last ? time(c.last) : null, r.chance(0.03) ? r.pick([...W.CUSTOMER_NOTES, W.LONG_TEXT]) : null, time(c.created));
     const homes = +r.weighted({ 1: 76, 2: 18, 3: 5, 6: 1 });
-    for (let h = 0; h < homes; h++) add('customer_addresses', i + 1, h === 0 ? 'Home' : r.pick(['Work', 'Parents', 'Holiday home', 'Other']), `${r.int(1, 980)} ${r.pick(W.STREETS)} ${r.pick(W.STREET_KINDS)}`, r.chance(0.28) ? `${r.pick(['Flat', 'Apt', 'Floor', 'Unit'])} ${r.int(1, 40)}` : null, cName, region, pattern(zip), country, h === 0);
+    for (let h = 0; h < homes; h++) add('customer_addresses', i + 1, h === 0 ? 'Main' : r.pick(['Kitchen entrance', 'Loading dock', 'Storage', 'Other']), `${r.int(1, 980)} ${r.pick(W.STREETS)} ${r.pick(W.STREET_KINDS)}`, r.chance(0.28) ? `${r.pick(['Suite', 'Building', 'Floor', 'Unit'])} ${r.int(1, 40)}` : null, cName, region, pattern(zip), country, h === 0);
     if (i % 8000 === 0) await flush(8000);
   }
   for (const p of products) add('products', p.sub.id, p.supplier, p.title, p.desc, p.price, p.was, p.status, p.hex, `/images/products/${p.id}.svg`, p.reviews ? money(p.stars / p.reviews) : null, p.reviews, p.sold, time(p.created));
@@ -432,7 +447,7 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
     const device = r.weighted({ phone: 61, desktop: 32, tablet: 7 });
     const source = r.weighted({ direct: 28, search: 34, social: 18, email: 13, referral: 7 });
     const log = (event, path, product = null, term = null) => { add('web_events', sid, cid, event, product, path, term, device, source, time(t)); t += r.int(4, 160) * 1000; };
-    log('page_view', r.pick(['/', '/', '/sale', '/new', '/stores']));
+    log('page_view', r.pick(['/', '/', '/reorder', '/new', '/branches']));
     if (r.chance(0.3)) { const q = r.pick(W.SEARCHES); log('search', '/search', null, q); }
     let p = null;
     for (let n = r.int(0, 4); n > 0; n--) { p = r.pick(forSale); log('product_view', `/products/${p.id}`, p.id); }
@@ -444,6 +459,6 @@ export async function generate({ size = 'big', seed = 7, now = new Date(), write
 }
 
 // Rows per table at size Big, so the progress picture knows how far there is to go.
-export const BIG = { customers: 40000, customer_addresses: 53180, reviews: 25800, categories: 39, suppliers: 180, products: 4000, product_variants: 9466, orders: 80000, order_items: 167900, payments: 83600, refunds: 5600, shipments: 62950, shipment_events: 297000, inventory_levels: 33100, purchase_orders: 3000, purchase_order_items: 14900, tickets: 15550, ticket_messages: 62400, locations: 131, departments: 12, employees: 2400, time_off: 7670, campaigns: 160, campaign_days: 6370, promo_codes: 120, supplier_invoices: 2880, expenses: 12000, budgets: 288, web_events: 91000 };
+export const BIG = { customers: 40000, customer_addresses: 53300, reviews: 26000, categories: 39, suppliers: 180, products: 4000, product_variants: 9400, orders: 80000, order_items: 167900, payments: 83600, refunds: 5900, shipments: 68650, shipment_events: 323900, inventory_levels: 18700, purchase_orders: 3000, purchase_order_items: 14900, tickets: 15600, ticket_messages: 62650, locations: 126, departments: 12, employees: 2400, time_off: 7750, campaigns: 160, campaign_days: 6370, promo_codes: 120, supplier_invoices: 2880, expenses: 12000, budgets: 288, web_events: 91000 };
 export const expectedRows = (size) => Object.fromEntries(Object.entries(BIG).map(([k, n]) => [k, Math.max(1, Math.round((n * SIZES[size].customers) / 40000))]));
 export const estimateRows = (size) => Math.round((SIZES[size] || SIZES.big).customers * 27);

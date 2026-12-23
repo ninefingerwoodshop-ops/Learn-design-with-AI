@@ -4,7 +4,7 @@ The person you're working with is a professional designer who is learning to wor
 
 ## Before you design anything
 
-Read `BRIEF.md`, `DECISIONS.md`, `data/README.md` and every file in `references/`, including the images. If `notes/NOTES.md` exists, read that too.
+Read `BRIEF.md`, `DECISIONS.md`, `data/README.md` (not `data/orders.js`, which is large) and every file in `references/`, including the images. If `notes/NOTES.md` exists, read that too.
 
 ## When they say "Start module 1" (or any module)
 

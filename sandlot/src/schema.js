@@ -11,13 +11,13 @@ const rs = { req: true, search: true };
 const one = (...values) => ({ req: true, values });
 
 export const COMPANY = {
-  name: 'Marlow & Finch',
-  blurb: 'A made-up home and outdoor goods retailer with shops, warehouses, a website and a support team.',
+  name: 'Northfield',
+  blurb: 'A made-up wholesale distributor that supplies restaurants, shops and hotels from three warehouses.',
 };
 
 export const SECTIONS = [
-  { id: 'customers', name: 'Customers', blurb: 'The people who buy things.' },
-  { id: 'catalog', name: 'Catalog', blurb: 'What the company sells, and who makes it.' },
+  { id: 'customers', name: 'Customers', blurb: 'The businesses that buy, and who to talk to there.' },
+  { id: 'catalog', name: 'Catalog', blurb: 'What Northfield sells, and who makes it.' },
   { id: 'sales', name: 'Sales', blurb: 'Every order, what was in it, and how it was paid for.' },
   { id: 'shipping', name: 'Shipping', blurb: 'Parcels and every scan along the way.' },
   { id: 'inventory', name: 'Inventory', blurb: 'What is on which shelf, and what is on its way.' },
@@ -25,7 +25,7 @@ export const SECTIONS = [
   { id: 'people', name: 'People', blurb: 'Staff, teams, locations and time off.' },
   { id: 'marketing', name: 'Marketing', blurb: 'Campaigns, daily results and discount codes.' },
   { id: 'finance', name: 'Finance', blurb: 'Supplier bills, spending and budgets.' },
-  { id: 'activity', name: 'Website activity', blurb: 'What visitors do on the website, click by click.' },
+  { id: 'activity', name: 'Website activity', blurb: 'What visitors do on the ordering website, click by click.' },
 ];
 
 const T = (name, section, desc, label, columns, extra = {}) => ({
@@ -37,14 +37,16 @@ const T = (name, section, desc, label, columns, extra = {}) => ({
 
 export const TABLES = [
   // ---------------------------------------------------------------- customers
-  T('customers', 'customers', 'One row per customer account.', 'full_name', [
-    ['full_name', 'text', 'First and last name', rs],
-    ['email', 'text', 'Email address (all fake, at example.com)', rs],
+  T('customers', 'customers', 'One row per business that buys from Northfield.', 'company', [
+    ['company', 'text', 'Business name. Some are very long', rs],
+    ['kind', 'text', 'Type of business', one('restaurant', 'shop', 'hotel')],
+    ['full_name', 'text', 'The person to talk to', rs],
+    ['email', 'text', 'Their email (all fake, at example.com). Sometimes empty', s],
     ['phone', 'text', 'Phone number. Often empty', s],
-    ['tier', 'text', 'Loyalty level', one('standard', 'silver', 'gold', 'platinum')],
+    ['tier', 'text', 'Account level, from total spent', one('standard', 'silver', 'gold', 'platinum')],
     ['status', 'text', 'Whether the account is in use', one('active', 'inactive', 'blocked')],
-    ['city', 'text', 'Home city', rs],
-    ['country', 'text', 'Home country', req],
+    ['city', 'text', 'City', rs],
+    ['country', 'text', 'Country', req],
     ['language', 'text', 'Preferred language code, such as en or pt', req],
     ['marketing_opt_in', 'bool', 'Agreed to get marketing emails', req],
     ['orders_count', 'int', 'How many orders they have placed', req],
@@ -55,9 +57,9 @@ export const TABLES = [
   ]),
   T('customer_addresses', 'customers', 'Delivery addresses. Some customers have several.', 'line1', [
     ['customer_id', 'ref:customers', 'Whose address this is', req],
-    ['label', 'text', 'The customer\'s name for it', one('Home', 'Work', 'Parents', 'Holiday home', 'Other')],
+    ['label', 'text', 'The customer\'s name for it', one('Main', 'Kitchen entrance', 'Loading dock', 'Storage', 'Other')],
     ['line1', 'text', 'Street address', rs],
-    ['line2', 'text', 'Flat, floor or building. Often empty'],
+    ['line2', 'text', 'Unit, floor or building. Often empty'],
     ['city', 'text', 'City', rs],
     ['region', 'text', 'State, province or region'],
     ['postcode', 'text', 'Postal code. Empty in places that do not use them', s],
@@ -116,13 +118,17 @@ export const TABLES = [
     ['barcode', 'text', 'Barcode number', rs],
   ]),
   // -------------------------------------------------------------------- sales
-  T('orders', 'sales', 'One row per checkout, on the website or in a shop.', 'order_number', [
+  T('orders', 'sales', 'One row per order. An order is late when due_on has passed and it is still pending, processing or on hold.', 'order_number', [
     ['order_number', 'text', 'The number customers see', rs],
     ['customer_id', 'ref:customers', 'Who bought it', req],
-    ['location_id', 'ref:locations', 'Shop where it was bought. Empty for online orders'],
+    ['warehouse_id', 'ref:locations', 'The warehouse filling it. Empty if collected at a branch'],
+    ['location_id', 'ref:locations', 'Branch where it was collected. Empty for deliveries'],
+    ['coordinator_id', 'ref:employees', 'The operations coordinator looking after it. Empty if nobody yet'],
     ['promo_code_id', 'ref:promo_codes', 'Discount code used. Usually empty'],
-    ['channel', 'text', 'How it was placed', one('web', 'app', 'store', 'phone')],
-    ['status', 'text', 'Where the order is now', one('pending', 'processing', 'shipped', 'delivered', 'cancelled', 'returned')],
+    ['channel', 'text', 'How it was placed', one('web', 'app', 'branch', 'phone')],
+    ['status', 'text', 'Where the order is now', one('pending', 'processing', 'hold', 'shipped', 'delivered', 'cancelled', 'returned')],
+    ['hold_reason', 'text', 'Why it is on hold. Empty unless the status is hold', { values: ['credit_limit', 'address_problem', 'out_of_stock', 'waiting_on_customer'] }],
+    ['due_on', 'date', 'The day it should leave the warehouse', req],
     ['items_count', 'int', 'Number of units', req],
     ['subtotal', 'money', 'Items before discount, delivery and tax', req],
     ['discount', 'money', 'Amount taken off', req],
@@ -140,9 +146,9 @@ export const TABLES = [
     ['unit_price', 'money', 'Price of one when it was bought', req],
     ['line_total', 'money', 'Quantity times price', req],
   ]),
-  T('payments', 'sales', 'Card, wallet and cash payments, including failed ones.', 'reference', [
+  T('payments', 'sales', 'Payments by card, transfer, account, check and cash, including failed ones.', 'reference', [
     ['order_id', 'ref:orders', 'The order being paid for', req],
-    ['method', 'text', 'How they paid', one('card', 'wallet', 'bank_transfer', 'gift_card', 'cash')],
+    ['method', 'text', 'How they paid', one('card', 'bank_transfer', 'on_account', 'check', 'cash')],
     ['status', 'text', 'Whether it went through', one('paid', 'failed', 'pending', 'refunded')],
     ['amount', 'money', 'Amount in US dollars', req],
     ['reference', 'text', 'Payment reference', rs],
@@ -164,7 +170,7 @@ export const TABLES = [
     ['tracking_number', 'text', 'Tracking number', rs],
     ['status', 'text', 'Where the parcel is', one('label_created', 'in_transit', 'out_for_delivery', 'delivered', 'delayed')],
     ['shipped_at', 'time', 'When it left. Empty if not yet'],
-    ['promised_at', 'time', 'When we said it would arrive', req],
+    ['promised_at', 'time', 'When Northfield said it would arrive', req],
     ['delivered_at', 'time', 'When it arrived. Empty if not yet'],
   ]),
   T('shipment_events', 'shipping', 'Every scan of every parcel. Good for timelines.', 'event', [
@@ -220,9 +226,9 @@ export const TABLES = [
     ['created_at', 'time', 'When it was sent', req],
   ]),
   // ------------------------------------------------------------------- people
-  T('locations', 'people', 'Offices, shops and warehouses.', 'name', [
+  T('locations', 'people', 'Offices, branches and warehouses.', 'name', [
     ['name', 'text', 'Location name', rs],
-    ['kind', 'text', 'What it is', one('office', 'store', 'warehouse')],
+    ['kind', 'text', 'What it is', one('office', 'branch', 'warehouse')],
     ['city', 'text', 'City', rs],
     ['country', 'text', 'Country', req],
     ['timezone', 'text', 'Time zone', req],
