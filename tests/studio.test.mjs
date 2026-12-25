@@ -56,6 +56,7 @@ test('the board lists designs, saves notes for AI, archives rounds and stays pri
 });
 
 test('the orders still match Sandlot', async () => {
-  const saved = await readFile(new URL('../studio/data/orders.js', import.meta.url), 'utf8');
+  // Windows checkouts turn LF into CRLF, so compare the orders, not the line endings.
+  const saved = (await readFile(new URL('../studio/data/orders.js', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
   assert.ok(saved === file(await studioOrders()), 'run npm run studio in the sandlot folder');
 });

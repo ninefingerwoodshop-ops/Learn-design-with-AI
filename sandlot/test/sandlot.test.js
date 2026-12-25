@@ -182,5 +182,7 @@ test('cloud: build, read-only roles, and never overwrite other tables', { skip: 
 
 test('DATA.md matches the schema', async () => {
   const { text } = await import('../scripts/docs.js');
-  assert.equal(fs.readFileSync(new URL('../DATA.md', import.meta.url), 'utf8'), text(), 'run: npm run docs');
+  // Windows checkouts turn LF into CRLF, so compare the words, not the line endings.
+  const onDisk = fs.readFileSync(new URL('../DATA.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(onDisk, text(), 'run: npm run docs');
 });

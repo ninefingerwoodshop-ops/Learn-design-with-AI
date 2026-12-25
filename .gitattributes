@@ -1,2 +1,6 @@
 *.bat text eol=crlf
 *.command text eol=lf
+
+# Generated files. The scripts that write them use LF, and tests compare them byte for byte.
+sandlot/DATA.md text eol=lf
+studio/data/orders.js text eol=lf
