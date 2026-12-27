@@ -86,7 +86,7 @@ Then stress it:
 
 > Look at the final design, my notes and our conversation. Suggest the decisions that should apply to every future screen. Leave out anything specific to this one.
 
-Edit that list hard. Keep only what you'd defend, and save it in `DECISIONS.md`. Module 2 turns it into your design system.
+Edit that list hard. Keep only what you'd defend, and save it in `DECISIONS.md`. It is what a new AI chat reads first, and module 2 will turn it into your design system once it's written.
 
 ## You're done when
 

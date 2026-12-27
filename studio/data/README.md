@@ -27,7 +27,7 @@ Don't read the whole file into an AI chat, because it's large. This page and one
 
 ## The whole company
 
-These orders come from [Sandlot](../../sandlot/README.md), which has the rest of Northfield: 80,000 orders, plus customers, stock, shipments and support tickets, behind a real API. You don't need it for module 1. Some API names differ:
+These orders come from Sandlot, the `sandlot` folder beside this project in [Learn design with AI](https://github.com/ninefingerwoodshop-ops/Learn-design-with-AI). It has the rest of Northfield: 80,000 orders, plus customers, stock, shipments and support tickets, behind a real API. You don't need it for module 1. Some API names differ:
 
 | Here | In Sandlot's API |
 |---|---|

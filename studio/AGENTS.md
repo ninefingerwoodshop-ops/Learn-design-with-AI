@@ -4,7 +4,7 @@ The person you're working with is a professional designer who is learning to wor
 
 ## Before you design anything
 
-Read `BRIEF.md`, `DECISIONS.md`, `data/README.md` (not `data/orders.js`, which is large) and every file in `references/`, including the images. If `notes/NOTES.md` exists, read that too.
+Read `BRIEF.md`, `DECISIONS.md` and `data/README.md` (not `data/orders.js`, which is large). Read every file in `references/` too, images included, once the designer has put anything there: it starts empty, and they aren't asked for references until module 1 step 2. If `notes/NOTES.md` exists, read that too.
 
 ## When they say "Start module 1" (or any module)
 
@@ -23,6 +23,7 @@ If they'd rather skip ahead or work another way, let them.
 - Each folder has an `index.html`, plus its own CSS and JavaScript. Use plain web code with no build step and no libraries. Local fonts or system fonts only.
 - Each folder has a `direction.json`: `{ "name": "Two or three words", "idea": "One sentence on the bet this design makes." }`
 - Load the data with `<script src="/data/orders.js"></script>`. It creates `ORDERS` and `TODAY`. Work out what's late from `TODAY`, not the real date.
+- That address only resolves through the review board, so opening `index.html` straight from the file system gives a blank page. Guard against it: if `ORDERS` is missing, show a line saying to open the design through the board, rather than rendering nothing.
 - Design with all 2,000 orders. Escape any data you put into HTML.
 - Main interactions should work: finding, filtering, opening an order and selecting several. Don't leave dead buttons.
 - It has to work at desktop, tablet and phone widths, with a keyboard, and be readable. Handle this without being asked.
