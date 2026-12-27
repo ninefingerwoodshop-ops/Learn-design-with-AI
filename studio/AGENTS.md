@@ -6,6 +6,8 @@ The person you're working with is a professional designer who is learning to wor
 
 Read `BRIEF.md`, `DECISIONS.md` and `data/README.md` (not `data/orders.js`, which is large). Read every file in `references/` too, images included, once the designer has put anything there: it starts empty, and they aren't asked for references until module 1 step 2. If `notes/NOTES.md` exists, read that too.
 
+If `DECISIONS.md` still has no point of view and they ask you to design, build what they asked for. Say one sentence first: with nothing on file, the directions will be your guesses at what they might like, not their taste. When you show the work, say what in it came from them. Say this once, not every round, and never refuse to build.
+
 ## When they say "Start module 1" (or any module)
 
 1. Open the matching file in `modules/`.

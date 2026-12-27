@@ -21,11 +21,15 @@ Write two or three sentences that someone could disagree with.
 - **Too safe:** "Clean, modern and easy to use."
 - **Useful:** "This should feel like a dispatcher's desk, not a report. Healthy orders should almost disappear. I'd rather be blunt than friendly."
 
+**The test: name what it costs you.** Making healthy orders disappear costs you the overview someone will eventually ask for. If your sentences cost you nothing, they describe the screen instead of deciding it, and AI can satisfy them without ever meeting you.
+
 Add your references to `references/`, and say what you want from each one. Then:
 
 > Here's my point of view: ______. Tell me what it rules out, and where it conflicts with the brief. Don't design yet.
 
 If AI's answer surprises you, your point of view wasn't clear enough. Fix it, then ask AI to save it in `DECISIONS.md`.
+
+You can skip this step. Nothing stops you, and step 3 will still produce three directions. They will be AI's guesses at what you might like, and at step 4 you will see them next to the baseline and recognize whose taste built them. Every step after this one spends what you decide here.
 
 ## 3. Ask for a range, in words first
 
@@ -42,6 +46,8 @@ Push on them before anything gets built:
 > Build all three, in `directions/a`, `b` and `c`. Leave `directions/baseline` alone. Use the real data, and make finding, opening and selecting orders work.
 
 Open the board and choose **Compare all**. Use each one like a coordinator would: find the late orders, then find one customer by name.
+
+`baseline` is sitting there beside them. Ask yourself which of the four any designer could have got from the brief alone. If the answer is all of them, your point of view never reached the work: go back to step 2.
 
 ## 5. Critique on the design
 
