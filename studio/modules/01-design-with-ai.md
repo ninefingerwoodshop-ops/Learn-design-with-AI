@@ -8,9 +8,9 @@
 
 Read `BRIEF.md`. Then ask for a design with no direction from you:
 
-> Read the brief and build the orders screen in `directions/a`. Don't ask me anything, and ignore the advice in AGENTS.md about avoiding the default. I want to see the obvious version.
+> Read the brief and build the orders screen in `directions/baseline`. Don't ask me anything, and ignore the advice in AGENTS.md about avoiding the default. I want to see the obvious version.
 
-Look at it on the review board. It will probably be competent and forgettable. Every other designer who types that sentence gets something close to it. This is your baseline.
+Look at it on the review board. It will probably be competent and forgettable. Every other designer who types that sentence gets something close to it. This is your baseline. Leave it there: at the end you compare against it, and it is the only proof of how far you moved.
 
 **Notice:** what did AI decide that you never told it to?
 
@@ -39,13 +39,15 @@ Push on them before anything gets built:
 
 ## 4. Build all three
 
-> Build all three, in `directions/a`, `b` and `c`. Replace the obvious version. Use the real data, and make finding, opening and selecting orders work.
+> Build all three, in `directions/a`, `b` and `c`. Leave `directions/baseline` alone. Use the real data, and make finding, opening and selecting orders work.
 
 Open the board and choose **Compare all**. Use each one like a coordinator would: find the late orders, then find one customer by name.
 
 ## 5. Critique on the design
 
-On the review board, turn on **Add notes** and click whatever you're reacting to. Mark each note **Keep**, **Change** or **Discuss**.
+Use the design first, while **Add notes** is off. Then turn it on and click whatever you're reacting to. Mark each note **Keep**, **Change** or **Discuss**.
+
+While **Add notes** is on, your clicks go to your notes, so the design itself won't respond: you can't open an order or type in the search box. Press **Done adding notes** to use it again.
 
 Mark things to keep. If you only say what's wrong, AI may change what was working.
 
@@ -59,7 +61,7 @@ Strong notes name the problem and leave room for a better answer than yours. Be 
 
 ## 6. Choose one, and take from the others
 
-On the board, select **Choose this direction**. Then:
+On the board, open the direction you want by its own tab, then select **Choose this direction**. The button isn't on **Compare all**, because it needs to know which one you mean. Then:
 
 > I chose __. What did the other two do better? Suggest what's worth bringing over, and what would weaken this one.
 
@@ -91,4 +93,4 @@ Edit that list hard. Keep only what you'd defend, and save it in `DECISIONS.md`.
 - You could explain your direction to a stranger in one sentence.
 - It holds up with 2,000 orders.
 - `DECISIONS.md` would help a new AI chat design something that belongs with it.
-- It doesn't look like step 1.
+- It doesn't look like `directions/baseline`, the obvious version from step 1.

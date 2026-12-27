@@ -19,7 +19,7 @@ If they'd rather skip ahead or work another way, let them.
 
 ## Making a direction
 
-- Each direction lives in its own folder: `directions/a/`, `directions/b/`, `directions/c/`.
+- Each direction lives in its own folder: `directions/a/`, `directions/b/`, `directions/c/`. Module 1 step 1 also makes `directions/baseline/`: never overwrite it, because the designer compares against it at the end.
 - Each folder has an `index.html`, plus its own CSS and JavaScript. Use plain web code with no build step and no libraries. Local fonts or system fonts only.
 - Each folder has a `direction.json`: `{ "name": "Two or three words", "idea": "One sentence on the bet this design makes." }`
 - Load the data with `<script src="/data/orders.js"></script>`. It creates `ORDERS` and `TODAY`. Work out what's late from `TODAY`, not the real date.

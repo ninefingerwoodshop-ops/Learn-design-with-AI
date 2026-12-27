@@ -51,5 +51,8 @@ dialog h2 { font-size: 17px; }
 #target { color: var(--soft); margin: 2px 0 12px; overflow-wrap: anywhere; }
 dialog .group { gap: 16px; margin-bottom: 4px; }
 dialog .group label { font-weight: 400; }
+/* Shown only while Add notes is on, because the design stops responding then. */
+#frozen { padding: 8px 16px; background: var(--act); color: #fff; font-weight: 600; }
+#frozen b { font-weight: 800; }
 [hidden] { display: none !important; }
 @media (max-width: 800px) { body { height: auto; } main { display: block; } #canvas { height: 70vh; } aside { border: 0; } }
