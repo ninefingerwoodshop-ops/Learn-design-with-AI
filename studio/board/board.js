@@ -32,6 +32,7 @@
     $('#widths').innerHTML = Object.entries(WIDTHS).map(([name, w]) => `<button type="button" data-width="${w}" aria-pressed="${w === width}">${name}</button>`).join('');
     $('#annotate').setAttribute('aria-pressed', annotating);
     $('#annotate').textContent = annotating ? 'Done adding notes' : 'Add notes';
+    $('#frozen').hidden = !annotating;
   }
   function drawCanvas() {
     if (!directions.length) {
@@ -106,7 +107,8 @@
   });
   function drawNotes() {
     const d = directions.find((x) => x.id === view);
-    $('#about').innerHTML = d ? `<h2>${esc(d.name)}</h2><p>${esc(d.idea)}</p>${board.chosen === d.id ? '<p class="chosen">This is your chosen direction</p>' : '<button type="button" id="choose">Choose this direction</button>'}` : '';
+    $('#about').innerHTML = d ? `<h2>${esc(d.name)}</h2><p>${esc(d.idea)}</p>${board.chosen === d.id ? '<p class="chosen">This is your chosen direction</p>' : '<button type="button" id="choose">Choose this direction</button>'}`
+      : directions.length > 1 ? `<p class="none">Open a direction by its own tab to choose it.${board.chosen ? ` You chose ${esc(nameOf(board.chosen))}.` : ''}</p>` : '';
     $('#choose')?.addEventListener('click', () => { board.chosen = d.id; drawNotes(); save(); });
     $('#round').textContent = `Round ${board.round} notes`;
     $('#next-round').disabled = !board.notes.length;

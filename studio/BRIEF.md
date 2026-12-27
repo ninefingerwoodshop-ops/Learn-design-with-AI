@@ -24,6 +24,7 @@ Design the orders screen. It needs to let a coordinator:
 ## What's true about the data
 
 - There are 2,000 orders. Most are fine.
+- Orders are dated by day, not by the hour. There is no clock in the data, so you can't count down to 3 p.m. The truck is the daily deadline: what matters is whether an order is late, on hold, or due today and not shipped.
 - Some company names are very long. Some contacts have no email.
 - Totals run from $0 for free samples to more than $60,000.
 - Some orders have no owner.
