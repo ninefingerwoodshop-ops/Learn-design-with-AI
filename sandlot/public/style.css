@@ -70,7 +70,10 @@ main:focus{outline:none}
 .note.bad{background:var(--bad-wash)}.note.bad b{color:var(--bad)}
 
 .pick.sizes{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.sizes legend{grid-column:1/-1}
-.pick.sizes label{grid-template-columns:24px minmax(0,1fr);align-content:start}.pick.sizes .r{grid-column:2/-1}
+/* The 1fr blurb row pushes .spec to the bottom, so the hard numbers line up across cards. */
+.pick.sizes label{grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto 1fr auto}.pick.sizes .r{grid-column:2/-1}
+.pick.sizes .spec{grid-column:2/-1;margin-top:10px;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.pick.sizes .spec i{font-style:normal;opacity:.5;padding:0 2px}
 legend{padding:0;margin-bottom:8px}
 .go{position:sticky;bottom:0;background:var(--bg);padding:14px 0;margin-bottom:-14px}
 
