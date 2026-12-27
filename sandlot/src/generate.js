@@ -6,9 +6,12 @@ import * as W from './words.js';
 
 const DAY = 86400000;
 export const SIZES = {
-  small: { name: 'Small', customers: 4000, rows: 'About 120,000 rows', disk: '75 MB', seconds: 3, blurb: 'Good for a slow computer or a quick try.' },
-  big: { name: 'Big', customers: 40000, rows: 'About 1 million rows', disk: '330 MB', seconds: 15, blurb: 'Feels like a real company. Fits in a free online database.' },
-  massive: { name: 'Massive', customers: 160000, rows: 'About 4 million rows', disk: '1.2 GB', seconds: 45, blurb: 'For stress tests. Only on this computer.' },
+  // `time` is what the picker promises. Measured on a mid-range Windows laptop,
+  // rounded up, and deliberately vague: a fast Mac halves these, and the first
+  // build of the day is slower while Postgres starts for the first time.
+  small: { name: 'Small', customers: 4000, rows: 'About 120,000 rows', disk: '75 MB', time: 'About 15 seconds', blurb: 'Good for a slow computer or a quick try.' },
+  big: { name: 'Big', customers: 40000, rows: 'About 1 million rows', disk: '330 MB', time: 'About half a minute', blurb: 'Feels like a real company. Fits in a free online database.' },
+  massive: { name: 'Massive', customers: 160000, rows: 'About 4 million rows', disk: '1.2 GB', time: 'A minute or two', blurb: 'For stress tests. Only on this computer.' },
 };
 
 function random(seed) {
